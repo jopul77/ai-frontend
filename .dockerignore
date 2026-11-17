@@ -1,0 +1,35 @@
+# Dipendenze (vengono installate nel container)
+node_modules
+.pnp
+.pnp.js
+
+# Build output
+.next
+out
+
+# Env locali (non devono entrare nel build Docker)
+.env.local
+.env.*.local
+.env.development
+.env.development.local
+
+# IDE / OS
+.vscode
+.idea
+*.swp
+.DS_Store
+Thumbs.db
+
+# Git
+.git
+.gitignore
+
+# Docker
+Dockerfile
+.dockerignore
+docker-compose*.yml
+
+# Misc
+README.md
+*.md
+

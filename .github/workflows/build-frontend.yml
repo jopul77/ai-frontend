@@ -1,0 +1,85 @@
+# =============================================================================
+# CI/CD — Build & push immagine Docker del frontend Next.js
+#
+# Registry:  ghcr.io/<owner>/ai-frontend
+# Trigger:   push su main  |  tag v*  |  manuale
+# =============================================================================
+
+name: Build & Push Frontend Image
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'next.config.mjs'
+      - 'tailwind.config.ts'
+      - 'postcss.config.mjs'
+      - 'tsconfig.json'
+      - 'Dockerfile'
+      - '.github/workflows/build-frontend.yml'
+  workflow_dispatch:          # avvio manuale dalla UI di GitHub
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository_owner }}/ai-frontend
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write          # per pushare su ghcr.io
+
+    steps:
+      # ---- Checkout --------------------------------------------------------
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # ---- Docker metadata (tag automatici) --------------------------------
+      - name: Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            # tag progressivo 0.0.N (N = numero di run del workflow)
+            type=raw,value=0.0.${{ github.run_number }}
+            # tag con sha corto (es. sha-a1b2c3d)
+            type=sha,prefix=sha-
+            # tag semantico da git tag (es. v1.0.0 → 1.0.0)
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+
+      # ---- Setup BuildKit + cache layer ------------------------------------
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # ---- Login al registry -----------------------------------------------
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # ---- Build & Push ----------------------------------------------------
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            NEXT_PUBLIC_API_URL=https://cms.ccpascal.cloud
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          platforms: linux/amd64
+
