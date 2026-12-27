@@ -55,6 +55,8 @@ jobs:
             # tag semantico da git tag (es. v1.0.0 → 1.0.0)
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
+            # latest sul ramo principale: e' il tag che il compose usa di default
+            type=raw,value=latest,enable={{is_default_branch}}
 
       # ---- Setup BuildKit + cache layer ------------------------------------
       - name: Set up Docker Buildx
@@ -79,6 +81,7 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
             NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL || 'https://cms.ccpascal.cloud' }}
+            NEXT_PUBLIC_SITE_ID=${{ vars.NEXT_PUBLIC_SITE_ID || '' }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
           platforms: linux/amd64

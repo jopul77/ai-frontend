@@ -1,28 +1,27 @@
-import { api } from "@/lib/api";
 import { PageRenderer } from "@/components/PageRenderer";
-import { getDefaultBlocks } from "@/lib/default-page-blocks";
-import { serializeBlocks } from "@/components/admin/builder/types";
 import type { Metadata } from "next";
+import { contenutoPagina, metadatiPagina } from "@/lib/pagine-fisse";
+import { PaginaInPreparazione } from "@/components/PaginaInPreparazione";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
+const METADATI_STORICI: Metadata = {
   title: "Contatti",
   description:
     "Contatta il Centro Culturale Blaise Pascal APS di Reggio Emilia. Indirizzo, email, telefono e mappa.",
   alternates: { canonical: "/contatti" },
 };
 
+export function generateMetadata(): Promise<Metadata> {
+  return metadatiPagina(METADATI_STORICI);
+}
+
 export default async function ContattiPage() {
-  let page;
-  try {
-    page = await api.pages.bySlug("contatti");
-  } catch {
-    page = null;
+  // Senza una pagina nel CMS i contenuti predefiniti valgono solo per il sito storico.
+  const content = await contenutoPagina("contatti");
+  if (!content) {
+    return <PaginaInPreparazione titolo="Contatti" testo="I recapiti saranno pubblicati qui a breve." />;
   }
-
-  const content = page?.content || serializeBlocks(getDefaultBlocks("contatti"));
-
   return (
     <article>
       {/* Header */}

@@ -1,4 +1,7 @@
 import { api, type ApprofondimentoDto, type CategoryDto } from "@/lib/api";
+import { isTemaStorico } from "@/lib/pagine-fisse";
+import { getSiteProfile } from "@/lib/site";
+import { ElencoNews } from "@/themes/consigliere/Pagine";
 import { categoryColor, categoryPillColor } from "@/lib/category-colors";
 import type { Metadata } from "next";
 
@@ -30,6 +33,9 @@ export async function generateMetadata({
   const title = cat
     ? `Approfondimenti — ${cat.replace(/-/g, " ")}`
     : "Approfondimenti culturali";
+  if (!(await isTemaStorico())) {
+    return { title: "News", alternates: { canonical: canonicalPath } };
+  }
   return {
     title,
     description:
@@ -46,6 +52,9 @@ export default async function ApprofondimentiPage({
 }) {
   const params = await searchParams;
   const page = Number(params.page || "0");
+  if (!(await isTemaStorico())) {
+    return <ElencoNews site={await getSiteProfile()} pagina={Math.max(0, page || 0)} />;
+  }
   const categorySlug = params.category || undefined;
 
   let items: ApprofondimentoDto[] = [];

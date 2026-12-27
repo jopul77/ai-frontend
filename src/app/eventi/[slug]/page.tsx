@@ -1,4 +1,6 @@
 import { api } from "@/lib/api";
+import { isTemaStorico } from "@/lib/pagine-fisse";
+import { DettaglioAttivita } from "@/themes/consigliere/Pagine";
 import { makeImagesResponsive } from "@/lib/sanitize-html";
 import { AbbiamoIncontrato } from "@/components/AbbiamIncontrato";
 import dynamic from "next/dynamic";
@@ -95,6 +97,10 @@ export default async function EventoDetailPage({
     evento = await api.eventi.bySlug(slug);
   } catch {
     notFound();
+  }
+
+  if (!(await isTemaStorico())) {
+    return <DettaglioAttivita attivita={evento} />;
   }
 
   const contenutoIsBlocks = evento.contenuto ? isBlockContent(evento.contenuto) : false;

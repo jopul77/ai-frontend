@@ -1,28 +1,25 @@
-import { api } from "@/lib/api";
 import { PageRenderer } from "@/components/PageRenderer";
-import { getDefaultBlocks } from "@/lib/default-page-blocks";
-import { serializeBlocks } from "@/components/admin/builder/types";
 import type { Metadata } from "next";
+import { contenutoPagina, metadatiPagina } from "@/lib/pagine-fisse";
+import { notFound } from "next/navigation";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
+const METADATI_STORICI: Metadata = {
   title: "Chi siamo",
   description:
     "Il Centro Culturale Blaise Pascal APS nasce a Reggio Emilia nel 1986.",
   alternates: { canonical: "/chi-siamo" },
 };
 
+export function generateMetadata(): Promise<Metadata> {
+  return metadatiPagina(METADATI_STORICI);
+}
+
 export default async function ChiSiamoPage() {
-  let page;
-  try {
-    page = await api.pages.bySlug("chi-siamo");
-  } catch {
-    page = null;
-  }
-
-  const content = page?.content || serializeBlocks(getDefaultBlocks("chi-siamo"));
-
+  // Senza una pagina nel CMS i contenuti predefiniti valgono solo per il sito storico.
+  const content = await contenutoPagina("chi-siamo");
+  if (!content) notFound();
   return (
     <article>
       {/* ── Header ────────────────────────────── */}

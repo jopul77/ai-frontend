@@ -475,6 +475,10 @@ function cookieBlocks(): Block[] {
  * pronti per essere modificati nel Page Builder.
  */
 export function getDefaultBlocks(slug: string): Block[] {
+  // I blocchi qui sotto sono i contenuti del sito storico. Un'immagine costruita
+  // per un altro sito (NEXT_PUBLIC_SITE_ID) non deve proporli, nemmeno nell'editor.
+  const sito = process.env.NEXT_PUBLIC_SITE_ID;
+  if (sito && sito !== "default") return [];
   switch (slug) {
     case "homepage":     return homepageBlocks();
     case "chi-siamo":    return chiSiamoBlocks();

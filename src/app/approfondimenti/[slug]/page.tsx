@@ -1,4 +1,7 @@
 import { api, type ApprofondimentoDto } from "@/lib/api";
+import { isTemaStorico } from "@/lib/pagine-fisse";
+import { getSiteProfile } from "@/lib/site";
+import { DettaglioNews } from "@/themes/consigliere/Pagine";
 import { makeImagesResponsive } from "@/lib/sanitize-html";
 import { PageRenderer } from "@/components/PageRenderer";
 import { isBlockContent } from "@/components/admin/builder/types";
@@ -128,6 +131,10 @@ export default async function ApprofondimentoDetailPage({
     item = await api.approfondimenti.bySlug(slug);
   } catch {
     notFound();
+  }
+
+  if (!(await isTemaStorico())) {
+    return <DettaglioNews site={await getSiteProfile()} news={item} />;
   }
 
   // V32: lista autori pubblici (esclude hub_enabled=false). Estratta per

@@ -1,4 +1,6 @@
 import { api, type EventoDto, type EventoEsternoDto } from "@/lib/api";
+import { isTemaStorico } from "@/lib/pagine-fisse";
+import { ElencoAttivita } from "@/themes/consigliere/Pagine";
 import { redirect } from "next/navigation";
 import { resolveImageUrl, resolveMediaUrl } from "@/lib/media-url";
 import Image from "next/image";
@@ -22,6 +24,9 @@ const PAGE_SIZE = 12;
  *   pascal"), si puo' restituire canonical condizionale qui.
  */
 export async function generateMetadata(): Promise<Metadata> {
+  if (!(await isTemaStorico())) {
+    return { title: "Attività", alternates: { canonical: "/eventi" } };
+  }
   return {
     title: "Eventi e conferenze a Reggio Emilia",
     description:
@@ -228,6 +233,9 @@ export default async function EventiPage({
   searchParams: Promise<{ filter?: string; page?: string }>;
 }) {
   const params = await searchParams;
+  if (!(await isTemaStorico())) {
+    return <ElencoAttivita pagina={Math.max(0, Number(params.page || "0") || 0)} />;
+  }
   const rawFilter = params.filter;
   const filter: EventiFilter = (FILTERS as readonly string[]).includes(rawFilter ?? "")
     ? (rawFilter as EventiFilter)

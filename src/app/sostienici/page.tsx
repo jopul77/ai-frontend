@@ -1,28 +1,25 @@
-import { api } from "@/lib/api";
 import { PageRenderer } from "@/components/PageRenderer";
-import { getDefaultBlocks } from "@/lib/default-page-blocks";
-import { serializeBlocks } from "@/components/admin/builder/types";
 import type { Metadata } from "next";
+import { contenutoPagina, metadatiPagina } from "@/lib/pagine-fisse";
+import { notFound } from "next/navigation";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
+const METADATI_STORICI: Metadata = {
   title: "Sostienici",
   description:
     "Sostieni il Centro Culturale Blaise Pascal APS con il 5×1000, donazioni e contributi.",
   alternates: { canonical: "/sostienici" },
 };
 
+export function generateMetadata(): Promise<Metadata> {
+  return metadatiPagina(METADATI_STORICI);
+}
+
 export default async function SostieniciPage() {
-  let page;
-  try {
-    page = await api.pages.bySlug("sostienici");
-  } catch {
-    page = null;
-  }
-
-  const content = page?.content || serializeBlocks(getDefaultBlocks("sostienici"));
-
+  // Senza una pagina nel CMS i contenuti predefiniti valgono solo per il sito storico.
+  const content = await contenutoPagina("sostienici");
+  if (!content) notFound();
   return (
     <article>
       {/* Header */}

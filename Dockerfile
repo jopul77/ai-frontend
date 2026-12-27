@@ -17,6 +17,10 @@ COPY . .
 ARG NEXT_PUBLIC_API_URL=https://cms.ccpascal.cloud
 ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
 
+# Identificativo del sito per cui si costruisce l'immagine (vuoto = sito storico)
+ARG NEXT_PUBLIC_SITE_ID=
+ENV NEXT_PUBLIC_SITE_ID=${NEXT_PUBLIC_SITE_ID}
+
 # API_URL_SERVER usato dalle rewrites per il proxy server-side (interno Docker)
 ARG API_URL_SERVER=http://cms-backend:8080
 ENV API_URL_SERVER=${API_URL_SERVER}

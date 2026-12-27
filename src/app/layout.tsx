@@ -134,9 +134,7 @@ export default async function RootLayout({
   if (themeOf(site) === "consigliere") {
     return (
       <html lang={site.language || "it"}>
-        <head>
-          <IubendaCookieBanner />
-        </head>
+        {/* Nessun banner o informativa del sito storico: ogni sito collega il proprio. */}
         <body className="antialiased">
           <Providers>
             <ConsigliereShell site={site}>{children}</ConsigliereShell>
