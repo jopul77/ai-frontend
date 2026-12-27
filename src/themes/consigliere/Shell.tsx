@@ -13,11 +13,11 @@ interface Voce {
 export function vociMenu(site: SiteProfile): Voce[] {
   const voci: Voce[] = [{ href: "/", etichetta: "Home" }];
   if (isModuleEnabled(site, "pages")) voci.push({ href: "/chi-sono", etichetta: "Chi sono" });
-  if (isModuleEnabled(site, "eventi")) voci.push({ href: "/eventi", etichetta: "Attività in Comune" });
+  if (isModuleEnabled(site, "eventi")) voci.push({ href: "/#attivita", etichetta: "Attività in Comune" });
   if (isModuleEnabled(site, "pressSearch") || isModuleEnabled(site, "approfondimenti")) {
-    voci.push({ href: "/approfondimenti", etichetta: "News" });
+    voci.push({ href: "/#news", etichetta: "News" });
   }
-  voci.push({ href: "/contatti", etichetta: "Contatti" });
+  voci.push({ href: "/#contatti", etichetta: "Contatti" });
   return voci;
 }
 

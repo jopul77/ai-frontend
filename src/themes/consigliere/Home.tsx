@@ -2,9 +2,11 @@ import { api } from "@/lib/api";
 import type { ApprofondimentoDto, EventoDto, PageDto } from "@/lib/api";
 import type { SiteProfile } from "@/lib/site";
 import { isModuleEnabled } from "@/lib/site";
-import { resolveImageUrl } from "@/lib/media-url";
+import { resolveImageUrl, resolveMediaUrl } from "@/lib/media-url";
 import { isBlockContent } from "@/components/admin/builder/types";
 import { PageRenderer } from "@/components/PageRenderer";
+import { Pannello } from "./Pannello";
+import type { SchedaPannello } from "./Pannello";
 
 /**
  * Home del tema "consigliere".
@@ -15,9 +17,13 @@ import { PageRenderer } from "@/components/PageRenderer";
  *   - "chi-sono": titolo e testo della sezione di presentazione;
  *   - "impegni": un paragrafo per scheda; la prima riga è il titolo della scheda.
  * Le pagine mancanti vengono saltate, tranne l'apertura che mostra segnaposto.
+ *
+ * Attività, news e contatti non stanno nello scorrimento della home: si aprono
+ * nel pannello a schede (vedi {@link Pannello}), agli indirizzi /#attivita,
+ * /#news e /#contatti. Elenchi completi e dettagli restano alle loro pagine.
  */
 
-const QUANTE_VOCI = 4;
+const QUANTE_VOCI = 12;
 
 async function pagina(slug: string): Promise<PageDto | null> {
   try {
@@ -117,6 +123,111 @@ export async function ConsigliereHome({ site }: Readonly<{ site: SiteProfile }>)
   const ritratto = resolveImageUrl(home?.featuredMedia);
   const intro = paragrafi(home?.content);
   const listaSchede = schede(impegni?.content);
+  const nomeProprio = nome.split(" ")[0];
+  const base = (process.env.SITE_URL || process.env.AUTH_URL || "").replace(/\/$/, "");
+
+  const schedePannello: SchedaPannello[] = [];
+  if (conAttivita) {
+    schedePannello.push({
+      id: "attivita",
+      etichetta: "Attività",
+      contenuto: (
+        <div className="tc-dentro tc-colonna">
+          <p className="tc-occhiello">Attività in Comune</p>
+          <h2 className="tc-titolo">In aula e fuori</h2>
+          {attivita.length > 0 ? (
+            <ul className="tc-elenco">
+              {attivita.map((a) => (
+                <li key={a.slug} className="tc-carta">
+                  <div className="tc-carta-testa">
+                    <span className="tc-voce-meta">
+                      {giorno(a.data)}
+                      {a.luogo ? ` · ${a.luogo}` : ""}
+                    </span>
+                    <a className="tc-carta-titolo" href={`/eventi/${a.slug}`}>{a.titolo}</a>
+                    {a.descrizione && <p>{riassunto(soloTesto(a.descrizione), 260)}</p>}
+                    <div className="tc-allegati">
+                      {a.videoUrl && <a href={a.videoUrl} target="_blank" rel="noopener noreferrer">Video ↗</a>}
+                      {(a.documenti ?? []).map((d) => {
+                        const url = resolveMediaUrl(d);
+                        return url ? (
+                          <a key={d.id} href={url} target="_blank" rel="noopener noreferrer">Documento ↗</a>
+                        ) : null;
+                      })}
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="tc-vuoto">Le attività compariranno qui appena pubblicate.</p>
+          )}
+          <a className="tc-pillola tc-scura" href="/eventi">Tutte le attività</a>
+        </div>
+      ),
+    });
+  }
+  if (conNews) {
+    schedePannello.push({
+      id: "news",
+      etichetta: "News",
+      contenuto: (
+        <div className="tc-dentro tc-colonna">
+          <p className="tc-occhiello">News</p>
+          <h2 className="tc-titolo">Notizie, eventi e il mio commento</h2>
+          {news.length > 0 ? (
+            <ul className="tc-elenco">
+              {news.map((n) => {
+                const commento = riassunto(soloTesto(n.contenuto), 420);
+                const indirizzo = n.urlEsterna || `${base}/approfondimenti/${n.slug}`;
+                const condividi = `https://wa.me/?text=${encodeURIComponent(`${n.titolo} ${indirizzo}`)}`;
+                return (
+                  <li key={n.slug} className="tc-carta">
+                    <div className="tc-carta-testa">
+                      <span className="tc-voce-meta tc-maiuscolo">
+                        {[n.fonte, giorno(n.data)].filter(Boolean).join(" · ")}
+                      </span>
+                      <a className="tc-carta-titolo" href={`/approfondimenti/${n.slug}`}>{n.titolo}</a>
+                      {n.urlEsterna && (
+                        <a className="tc-leggi" href={n.urlEsterna} target="_blank" rel="noopener noreferrer">
+                          Leggi l&apos;articolo ↗
+                        </a>
+                      )}
+                    </div>
+                    <div className="tc-commento">
+                      {commento && (
+                        <>
+                          <p className="tc-occhiello">Il commento di {nomeProprio}</p>
+                          <p>{commento}</p>
+                        </>
+                      )}
+                      <a className="tc-pillola" href={condividi} target="_blank" rel="noopener noreferrer">
+                        Condividi su WhatsApp
+                      </a>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="tc-vuoto">Le notizie compariranno qui appena pubblicate.</p>
+          )}
+          <a className="tc-pillola tc-scura" href="/approfondimenti">Tutte le news</a>
+        </div>
+      ),
+    });
+  }
+  schedePannello.push({
+    id: "contatti",
+    etichetta: "Contatti",
+    contenuto: (
+      <div className="tc-dentro tc-colonna">
+        <p className="tc-occhiello">Contatti</p>
+        <h2 className="tc-titolo">Hai una segnalazione? Scrivimi, ti rispondo.</h2>
+        <a className="tc-pillola tc-scura" href="/contatti">Scrivimi</a>
+      </div>
+    ),
+  });
 
   return (
     <div className="tc-piena">
@@ -134,8 +245,8 @@ export async function ConsigliereHome({ site }: Readonly<{ site: SiteProfile }>)
             </p>
             <div className="tc-pillole">
               {chiSono && <a className="tc-pillola tc-piena-bianca" href="#chi-sono">Chi sono</a>}
-              {conAttivita && <a className="tc-pillola" href="/eventi">Attività in Comune</a>}
-              {conNews && <a className="tc-pillola" href="/approfondimenti">News</a>}
+              {conAttivita && <a className="tc-pillola" href="#attivita">Attività in Comune</a>}
+              {conNews && <a className="tc-pillola" href="#news">News</a>}
             </div>
           </div>
           {ritratto ? (
@@ -183,64 +294,7 @@ export async function ConsigliereHome({ site }: Readonly<{ site: SiteProfile }>)
         </section>
       )}
 
-      {/* Attività */}
-      {conAttivita && (
-        <section className="tc-sezione">
-          <div className="tc-dentro">
-            <p className="tc-occhiello">Attività in Comune</p>
-            <h2 className="tc-titolo">In aula e fuori</h2>
-            {attivita.length > 0 ? (
-              <ul className="tc-elenco">
-                {attivita.map((a) => (
-                  <li key={a.slug} className="tc-voce">
-                    <span className="tc-voce-meta">
-                      {giorno(a.data)}
-                      {a.luogo ? ` · ${a.luogo}` : ""}
-                    </span>
-                    <a className="tc-voce-titolo" href={`/eventi/${a.slug}`}>{a.titolo}</a>
-                    {a.descrizione && <p>{riassunto(soloTesto(a.descrizione))}</p>}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="tc-vuoto">Le attività compariranno qui appena pubblicate.</p>
-            )}
-            <a className="tc-pillola tc-scura" href="/eventi">Tutte le attività</a>
-          </div>
-        </section>
-      )}
-
-      {/* News */}
-      {conNews && (
-        <section className="tc-sezione tc-chiara">
-          <div className="tc-dentro">
-            <p className="tc-occhiello">News</p>
-            <h2 className="tc-titolo">Notizie, eventi e il mio commento</h2>
-            {news.length > 0 ? (
-              <ul className="tc-elenco">
-                {news.map((n) => (
-                  <li key={n.slug} className="tc-voce">
-                    <span className="tc-voce-meta">{giorno(n.data)}</span>
-                    <a className="tc-voce-titolo" href={`/approfondimenti/${n.slug}`}>{n.titolo}</a>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="tc-vuoto">Le notizie compariranno qui appena pubblicate.</p>
-            )}
-            <a className="tc-pillola tc-scura" href="/approfondimenti">Tutte le news</a>
-          </div>
-        </section>
-      )}
-
-      {/* Contatti */}
-      <section className="tc-sezione tc-scura-sez">
-        <div className="tc-dentro tc-stretta">
-          <p className="tc-occhiello">Contatti</p>
-          <h2 className="tc-titolo">Hai una segnalazione? Scrivimi, ti rispondo.</h2>
-          <a className="tc-pillola tc-piena-bianca" href="/contatti">Scrivimi</a>
-        </div>
-      </section>
+      <Pannello schede={schedePannello} />
     </div>
   );
 }
