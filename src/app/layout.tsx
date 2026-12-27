@@ -8,6 +8,9 @@ import { Providers } from "@/components/Providers";
 import JsonLd from "@/components/JsonLd";
 import IubendaCookieBanner from "@/components/IubendaCookieBanner";
 import { buildRootGraph } from "@/lib/structured-data";
+import { getSiteProfile } from "@/lib/site";
+import { themeOf } from "@/lib/theme";
+import { ConsigliereShell } from "@/themes/consigliere/Shell";
 
 /**
  * Perf-FIX (Lighthouse "Richieste di blocco del rendering" — 1630 ms savings):
@@ -33,7 +36,7 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
-export const metadata: Metadata = {
+const DEFAULT_METADATA: Metadata = {
   title: {
     default: "Centro Culturale Blaise Pascal - Reggio Emilia",
     template: "%s — CC Blaise Pascal",
@@ -104,11 +107,45 @@ export const metadata: Metadata = {
   },
 };
 
+/**
+ * I metadati seguono il tema: quello storico usa i valori fissi qui sopra,
+ * gli altri prendono nome e descrizione dal profilo del sito.
+ */
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getSiteProfile();
+  if (themeOf(site) === "default") return DEFAULT_METADATA;
+  const nome = site.name || "Sito";
+  const base = process.env.SITE_URL || process.env.AUTH_URL;
+  return {
+    title: { default: nome, template: `%s — ${nome}` },
+    description: site.description || undefined,
+    ...(base ? { metadataBase: new URL(base) } : {}),
+    openGraph: { title: nome, description: site.description || undefined, siteName: nome, locale: "it_IT", type: "website" },
+    alternates: { types: { "application/atom+xml": "/feed.xml" } },
+  };
+}
+
 export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const site = await getSiteProfile();
+  if (themeOf(site) === "consigliere") {
+    return (
+      <html lang={site.language || "it"}>
+        <head>
+          <IubendaCookieBanner />
+        </head>
+        <body className="antialiased">
+          <Providers>
+            <ConsigliereShell site={site}>{children}</ConsigliereShell>
+          </Providers>
+        </body>
+      </html>
+    );
+  }
+
   // Fetch categorie server-side per il dropdown nav
   let navCategories: Awaited<ReturnType<typeof api.categories.list>> = [];
   try {

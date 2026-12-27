@@ -6,6 +6,9 @@ import { buildVideoObject } from "@/lib/structured-data";
 import { youtubeIdOf, youtubeThumbnail } from "@/lib/youtube";
 import JsonLd from "@/components/JsonLd";
 import type { Metadata } from "next";
+import { getSiteProfile } from "@/lib/site";
+import { themeOf } from "@/lib/theme";
+import { ConsigliereHome } from "@/themes/consigliere/Home";
 
 export const revalidate = 60;
 
@@ -21,7 +24,7 @@ export const revalidate = 60;
  *   applicato qui perche' usiamo title come stringa (assoluta). Cosi'
  *   Google vede il titolo intero ottimizzato per local SEO.
  */
-export const metadata: Metadata = {
+const DEFAULT_METADATA: Metadata = {
   // Title scelto editorialmente — branded prima della keyword (preferenza
   // del Centro). La query "Pascal Reggio Emilia" e' comunque rinforzata
   // via alternateName + knowsAbout + keywords nello schema.org Organization
@@ -109,7 +112,22 @@ function collectVideoLds(content: string): ReturnType<typeof buildVideoObject>[]
   return out;
 }
 
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getSiteProfile();
+  if (themeOf(site) === "default") return DEFAULT_METADATA;
+  return {
+    title: site.description ? `${site.name} — ${site.description}` : site.name,
+    description: site.description || undefined,
+    alternates: { canonical: "/" },
+  };
+}
+
 export default async function HomePage() {
+  const site = await getSiteProfile();
+  if (themeOf(site) === "consigliere") {
+    return <ConsigliereHome site={site} />;
+  }
+
   let content: string | null = null;
 
   try {
