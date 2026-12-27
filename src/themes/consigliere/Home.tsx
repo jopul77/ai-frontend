@@ -3,30 +3,31 @@ import type { ApprofondimentoDto, PageDto } from "@/lib/api";
 import type { SiteProfile } from "@/lib/site";
 import { isModuleEnabled } from "@/lib/site";
 import { resolveImageUrl } from "@/lib/media-url";
-import { isBlockContent } from "@/components/admin/builder/types";
-import { PageRenderer } from "@/components/PageRenderer";
 import { Pannello } from "./Pannello";
 import type { SchedaPannello } from "./Pannello";
 import { CartaNews, htmlDi, paragrafi } from "./Carte";
 import { ElencoVoci, vociAttivita } from "./Consiglio";
-import { BloccoContatti } from "./Contatti";
 import type { VoceAttivita } from "./Consiglio";
+import { BloccoContatti } from "./Contatti";
+import { mottoERuolo } from "./Shell";
 
 /**
- * Home del tema "consigliere".
+ * Home del tema "consigliere": apertura, chi sono, perché mi impegno,
+ * contatti. Attività e news si aprono nel pannello a schede.
  *
  * I testi arrivano dalle pagine del CMS, così si modificano dall'area admin:
  *   - "homepage": il titolo è il titolo d'apertura, il contenuto è il testo
  *     introduttivo, l'immagine in evidenza è il ritratto;
- *   - "chi-sono": titolo e testo della sezione di presentazione;
- *   - "impegni": un paragrafo per scheda; la prima riga è il titolo della scheda.
+ *   - "chi-sono": titolo e testo della presentazione, un paragrafo per capoverso;
+ *   - "impegni": il titolo è quello della sezione; un paragrafo per riquadro,
+ *     con la prima riga come titolo del riquadro.
  * Le pagine mancanti vengono saltate, tranne l'apertura che mostra segnaposto.
  *
- * Attività, news e contatti non stanno nello scorrimento della home: si aprono
- * nel pannello a schede (vedi {@link Pannello}), agli indirizzi /#attivita,
- * /#news e /#contatti. Elenchi completi e dettagli restano alle loro pagine.
+ * Indirizzi: /#attivita e /#news aprono il pannello, /#contatto apre la scheda
+ * contatti del pannello, /#contatti porta alla sezione in fondo alla home.
  */
 
+/** Quante voci mostrare in ogni scheda del pannello. */
 const QUANTE_VOCI = 12;
 
 async function pagina(slug: string): Promise<PageDto | null> {
@@ -45,8 +46,8 @@ async function ultimeNews(): Promise<ApprofondimentoDto[]> {
   }
 }
 
-/** Schede "impegni": blocchi separati da riga vuota; prima riga = titolo. */
-function schede(contenuto: string | null | undefined): { titolo: string; testo: string }[] {
+/** Riquadri "impegni": blocchi separati da riga vuota; prima riga = titolo. */
+function riquadri(contenuto: string | null | undefined): { titolo: string; testo: string }[] {
   const blocchi = htmlDi(contenuto)
     .replace(/<\/(p|div|h[1-6])>/gi, "\n\n")
     .replace(/<br\s*\/?>/gi, "\n")
@@ -83,140 +84,132 @@ export async function ConsigliereHome({ site }: Readonly<{ site: SiteProfile }>)
   ]);
 
   const nome = site.name || "Il tuo nome";
+  const nomeProprio = nome.split(" ")[0];
+  const { ruolo } = mottoERuolo(site);
   const ritratto = resolveImageUrl(home?.featuredMedia);
   const intro = paragrafi(home?.content);
-  const listaSchede = schede(impegni?.content);
-  const nomeProprio = nome.split(" ")[0];
+  const storia = paragrafi(chiSono?.content);
+  const listaRiquadri = riquadri(impegni?.content);
 
-  const schedePannello: SchedaPannello[] = [];
+  const schede: SchedaPannello[] = [];
   if (conAttivita) {
-    schedePannello.push({
+    schede.push({
       id: "attivita",
       etichetta: "Attività",
       contenuto: (
-        <div className="tc-dentro tc-colonna">
-          <p className="tc-occhiello">Attività in Comune</p>
-          <h2 className="tc-titolo">In aula e fuori</h2>
+        <>
+          <p className="eyebrow">Attività in Comune</p>
+          <h2>In aula e fuori</h2>
           {attivita.length > 0 ? (
             <ElencoVoci voci={attivita.slice(0, QUANTE_VOCI)} />
           ) : (
-            <p className="tc-vuoto">Le attività compariranno qui appena pubblicate.</p>
+            <p className="vuoto">Le attività compariranno qui appena pubblicate.</p>
           )}
-          <a className="tc-pillola tc-scura" href="/eventi">Tutte le attività</a>
-          <p className="tc-altro">
+          <p className="more">
+            {attivita.length > QUANTE_VOCI && (
+              <>
+                <a href="/eventi">Tutte le attività</a>
+                {" · "}
+              </>
+            )}
             Vuoi saperne di più? <a href="#contatto">Contattami</a>
           </p>
-        </div>
+        </>
       ),
     });
   }
   if (conNews) {
-    schedePannello.push({
+    schede.push({
       id: "news",
       etichetta: "News",
       contenuto: (
-        <div className="tc-dentro tc-colonna">
-          <p className="tc-occhiello">News</p>
-          <h2 className="tc-titolo">Notizie, eventi e il mio commento</h2>
+        <>
+          <p className="eyebrow">News</p>
+          <h2>Notizie, eventi e il mio commento</h2>
           {news.length > 0 ? (
-            <ul className="tc-elenco">
+            <div className="pstack">
               {news.map((n) => <CartaNews key={n.slug} news={n} nomeProprio={nomeProprio} />)}
-            </ul>
+            </div>
           ) : (
-            <p className="tc-vuoto">Le notizie compariranno qui appena pubblicate.</p>
+            <p className="vuoto">Le notizie compariranno qui appena pubblicate.</p>
           )}
-          <a className="tc-pillola tc-scura" href="/approfondimenti">Tutte le news</a>
-        </div>
+          {news.length >= QUANTE_VOCI && (
+            <p className="more"><a href="/approfondimenti">Tutte le news</a></p>
+          )}
+        </>
       ),
     });
   }
-  // La voce "Contatti" del menu porta alla sezione in fondo alla home (#contatti);
-  // la scheda del pannello ha un indirizzo suo (#contatto).
-  schedePannello.push({
+  schede.push({
     id: "contatto",
     etichetta: "Contatti",
-    contenuto: (
-      <div className="tc-cobalto tc-riquadro">
-        <BloccoContatti idPrefisso="pannello" />
-      </div>
-    ),
+    classe: "cobalt box",
+    contenuto: <BloccoContatti idPrefisso="pannello" />,
   });
 
   return (
-    <div className="tc-piena">
-      {/* Apertura */}
-      <section className="tc-apertura">
-        <div className="tc-dentro tc-apertura-griglia">
-          <div>
-            <p className="tc-firma">{nome}</p>
-            {site.description && <p className="tc-occhiello">{site.description}</p>}
-            <h1 className="tc-titolo">{home?.title || "[Titolo di apertura]"}</h1>
-            <p className="tc-intro">
-              {intro.length > 0
-                ? intro.join(" ")
-                : "[Testo di apertura: si scrive nella pagina «homepage» dell'area admin.]"}
-            </p>
-            <div className="tc-pillole">
-              {chiSono && <a className="tc-pillola tc-piena-bianca" href="#chi-sono">Chi sono</a>}
-              {conAttivita && <a className="tc-pillola" href="#attivita">Attività in Comune</a>}
-              {conNews && <a className="tc-pillola" href="#news">News</a>}
-            </div>
+    <>
+      <section className="hero">
+        <div className="hero-txt">
+          <p className="name">{nome}</p>
+          {ruolo && <p className="eyebrow">{ruolo}</p>}
+          <h1>{home?.title || "[Titolo di apertura]"}</h1>
+          <p className="lead">
+            {intro.length > 0
+              ? intro.join(" ")
+              : "[Testo di apertura: si scrive nella pagina «homepage» dell'area admin.]"}
+          </p>
+          <div className="btns">
+            {chiSono && <a className="btn pri" href="#bio">Chi sono</a>}
+            {conAttivita && <a className="btn ghost" href="#attivita">Attività in Comune</a>}
+            {conNews && <a className="btn ghost" href="#news">News</a>}
           </div>
-          {ritratto ? (
+        </div>
+        <div className="hero-img">
+          {ritratto && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img className="tc-ritratto" src={ritratto} alt={`Ritratto di ${nome}`} />
-          ) : (
-            <div className="tc-ritratto" role="img" aria-label="Ritratto non ancora caricato" />
+            <img src={ritratto} alt={`Ritratto di ${nome}`} />
           )}
         </div>
       </section>
 
-      {/* Chi sono */}
       {chiSono && (
-        <section id="chi-sono" className="tc-sezione tc-chiara">
-          <div className="tc-dentro tc-stretta">
-            <p className="tc-occhiello">Chi sono</p>
-            <h2 className="tc-titolo">{chiSono.title}</h2>
-            {chiSono.content && isBlockContent(chiSono.content) ? (
-              <PageRenderer content={chiSono.content} />
-            ) : (
-              <div className="tc-testo">
-                {paragrafi(chiSono.content).map((p) => (
-                  <p key={p.slice(0, 40)}>{p}</p>
-                ))}
-              </div>
-            )}
-            <p className="tc-chiedi">
+        <section className="sec soft" id="bio">
+          <div className="wrap">
+            <p className="eyebrow">Chi sono</p>
+            <h2>{chiSono.title}</h2>
+            <div className="story">
+              {storia.map((p) => <p key={p.slice(0, 40)}>{p}</p>)}
+            </div>
+            <p className="ask">
               <span>Vuoi darmi una mano?</span>
-              <a className="tc-pillola tc-piena-blu" href="#contatti">Scrivimi</a>
+              <a className="btn solid" href="#contatti">Scrivimi</a>
             </p>
           </div>
         </section>
       )}
 
-      {/* Perché mi impegno */}
-      {impegni && listaSchede.length > 0 && (
-        <section className="tc-sezione tc-scura-sez">
-          <div className="tc-dentro">
-            <h2 className="tc-titolo">{impegni.title}</h2>
-            <div className="tc-schede">
-              {listaSchede.map((s) => (
-                <article key={s.titolo} className="tc-scheda">
-                  <h3>{s.titolo}</h3>
-                  <p>{s.testo}</p>
-                </article>
+      {impegni && listaRiquadri.length > 0 && (
+        <section className="sec navy" id="ragioni">
+          <div className="wrap">
+            <h2>{impegni.title}</h2>
+            <div className="why">
+              {listaRiquadri.map((r) => (
+                <div key={r.titolo}>
+                  <h3>{r.titolo}</h3>
+                  <p>{r.testo}</p>
+                </div>
               ))}
             </div>
           </div>
         </section>
       )}
 
-      {/* Contatti */}
-      <section id="contatti" className="tc-sezione tc-cobalto">
+      <section className="sec cobalt" id="contatti">
         <BloccoContatti idPrefisso="home" />
       </section>
 
-      <Pannello schede={schedePannello} />
-    </div>
+      <Pannello schede={schede} />
+    </>
   );
 }

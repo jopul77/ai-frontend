@@ -53,8 +53,10 @@ export function baseSito(): string {
   return (process.env.SITE_URL || process.env.AUTH_URL || "").replace(/\/$/, "");
 }
 
-export function linkWhatsApp(titolo: string, indirizzo: string): string {
-  return `https://wa.me/?text=${encodeURIComponent(`${titolo} ${indirizzo}`)}`;
+/** Testo condiviso su WhatsApp: titolo, commento e indirizzo, separati da una riga vuota. */
+export function linkWhatsApp(titolo: string, indirizzo: string, commento?: string, autore?: string): string {
+  const parti = [titolo, commento ? `Il commento di ${autore ?? ""}: ${commento}`.replace("di :", ":") : "", indirizzo];
+  return `https://wa.me/?text=${encodeURIComponent(parti.filter(Boolean).join("\n\n"))}`;
 }
 
 /* ── Schede ────────────────────────────────────────────────── */
@@ -66,14 +68,14 @@ export function Allegati({ attivita }: Readonly<{ attivita: EventoDto }>) {
     .filter((d): d is { id: number; url: string } => Boolean(d.url));
   if (!attivita.videoUrl && documenti.length === 0) return null;
   return (
-    <div className="tc-allegati">
+    <p className="files">
       {attivita.videoUrl && (
-        <a href={attivita.videoUrl} target="_blank" rel="noopener noreferrer">Video ↗</a>
+        <a className="link" href={attivita.videoUrl} target="_blank" rel="noopener noreferrer">Guarda il video</a>
       )}
       {documenti.map((d) => (
-        <a key={d.id} href={d.url} target="_blank" rel="noopener noreferrer">Documento ↗</a>
+        <a key={d.id} className="link" href={d.url} target="_blank" rel="noopener noreferrer">Apri il PDF</a>
       ))}
-    </div>
+    </p>
   );
 }
 
@@ -84,10 +86,7 @@ export function ambitoDi(titolo: string): string {
   return ATTI_CONSILIARI.test(titolo.trim()) ? "In Consiglio" : "Sul territorio";
 }
 
-/**
- * Riga di attività come nel prototipo: data a sinistra, titolo e una riga di
- * testo al centro, ambito a destra.
- */
+/** Riga di attività: data a sinistra, titolo e una riga di testo al centro, ambito a destra. */
 export function RigaAttivita({
   data,
   titolo,
@@ -104,19 +103,15 @@ export function RigaAttivita({
   children?: React.ReactNode;
 }>) {
   return (
-    <li className="tc-carta tc-riga">
-      <span className="tc-riga-data">{giorno(data)}</span>
-      <div className="tc-riga-corpo">
-        {href ? (
-          <a className="tc-carta-titolo" href={href}>{titolo}</a>
-        ) : (
-          <span className="tc-carta-titolo">{titolo}</span>
-        )}
+    <article className="row">
+      <time dateTime={data.slice(0, 10)}>{giorno(data)}</time>
+      <div>
+        <h3>{href ? <a href={href}>{titolo}</a> : titolo}</h3>
         {testo && <p>{testo}</p>}
         {children}
       </div>
-      <span className="tc-riga-ambito">{ambito}</span>
-    </li>
+      <span className="tag">{ambito}</span>
+    </article>
   );
 }
 
@@ -141,29 +136,29 @@ export function CartaNews({
   const commento = riassunto(soloTesto(news.contenuto), 420);
   const indirizzo = news.urlEsterna || `${baseSito()}/approfondimenti/${news.slug}`;
   return (
-    <li className="tc-carta">
-      <div className="tc-carta-testa">
-        <span className="tc-voce-meta tc-maiuscolo">
-          {[news.fonte, giorno(news.data)].filter(Boolean).join(" · ")}
-        </span>
-        <a className="tc-carta-titolo" href={`/approfondimenti/${news.slug}`}>{news.titolo}</a>
+    <article className="pcard">
+      <div className="pa">
+        <span className="tag">{[news.fonte, giorno(news.data)].filter(Boolean).join(" · ")}</span>
+        <h3>
+          <a href={`/approfondimenti/${news.slug}`} style={{ textDecoration: "none" }}>{news.titolo}</a>
+        </h3>
         {news.urlEsterna && (
-          <a className="tc-leggi" href={news.urlEsterna} target="_blank" rel="noopener noreferrer">
-            Leggi l&apos;articolo ↗
+          <a className="read" href={news.urlEsterna} target="_blank" rel="noopener noreferrer">
+            Leggi l&apos;articolo <span aria-hidden="true">↗</span>
           </a>
         )}
       </div>
-      <div className="tc-commento">
+      <div className="pc">
         {commento && (
           <>
-            <p className="tc-occhiello">Il commento di {nomeProprio}</p>
+            <span className="lab">Il commento di {nomeProprio}</span>
             <p>{commento}</p>
           </>
         )}
-        <a className="tc-pillola" href={linkWhatsApp(news.titolo, indirizzo)} target="_blank" rel="noopener noreferrer">
+        <a className="wa" href={linkWhatsApp(news.titolo, indirizzo, commento, nomeProprio)} target="_blank" rel="noopener noreferrer">
           Condividi su WhatsApp
         </a>
       </div>
-    </li>
+    </article>
   );
 }

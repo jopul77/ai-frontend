@@ -145,13 +145,15 @@ export function LinkInterventi({ frammenti }: Readonly<{ frammenti: Frammento[] 
   const conLink = frammenti.filter((f) => f.linkUrl);
   if (conLink.length === 0) return null;
   return (
-    <div className="tc-allegati">
+    <p className="files">
       {conLink.map((f, i) => (
-        <a key={f.id} href={f.linkUrl as string} target="_blank" rel="noopener noreferrer">
-          {conLink.length > 1 ? `Intervento ${i + 1}` : "Guarda l'intervento"} ({durata(Math.max(0, f.endSec - f.startSec))}) ↗
+        <a key={f.id} className="link" href={f.linkUrl as string} target="_blank" rel="noopener noreferrer">
+          {conLink.length > 1
+            ? `Guarda l'intervento ${i + 1}`
+            : "Guarda il video"} ({durata(Math.max(0, f.endSec - f.startSec))})
         </a>
       ))}
-    </div>
+    </p>
   );
 }
 
@@ -170,7 +172,7 @@ export function CartaConsiglio({ intervento }: Readonly<{ intervento: Intervento
 
 export function ElencoVoci({ voci }: Readonly<{ voci: VoceAttivita[] }>) {
   return (
-    <ul className="tc-elenco">
+    <div>
       {voci.map((v) =>
         v.tipo === "attivita" ? (
           <CartaAttivita key={`a-${v.attivita.slug}`} attivita={v.attivita} />
@@ -178,6 +180,6 @@ export function ElencoVoci({ voci }: Readonly<{ voci: VoceAttivita[] }>) {
           <CartaConsiglio key={`c-${v.intervento.chiave}`} intervento={v.intervento} />
         ),
       )}
-    </ul>
+    </div>
   );
 }
