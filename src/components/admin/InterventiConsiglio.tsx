@@ -51,7 +51,15 @@ async function messaggioDi(r: Response): Promise<string> {
 
 const CAMPO = "mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm font-normal";
 
-function Scheda({ f, onFatto }: Readonly<{ f: Frammento; onFatto: () => void }>) {
+/** Attività della stessa seduta, su un punto uguale o quasi, a cui l'intervento può essere unito. */
+interface Simile {
+  eventoId: string;
+  titolo: string;
+}
+
+function Scheda({ f, simile, onFatto }: Readonly<{ f: Frammento; simile?: Simile; onFatto: () => void }>) {
+  /** Unire è la proposta: chi rivede può togliere la spunta e tenere l'intervento a sé. */
+  const [unisci, setUnisci] = useState(true);
   const [titolo, setTitolo] = useState(f.sintesi?.titolo ?? "");
   const [descrizione, setDescrizione] = useState(f.sintesi?.descrizione ?? "");
   const [citazione, setCitazione] = useState(f.sintesi?.citazione ?? "");
@@ -133,6 +141,25 @@ function Scheda({ f, onFatto }: Readonly<{ f: Frammento; onFatto: () => void }>)
         </details>
       )}
 
+      {simile && (
+        <div className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-sm text-sky-900">
+          {f.stato === "APPROVATO" && f.eventoId ? (
+            <p>
+              Nella stessa seduta c&apos;è un&apos;altra attività sullo stesso argomento: <strong>«{simile.titolo}»</strong>.
+              Puoi unirle con il pulsante qui sotto oppure lasciarle separate.
+            </p>
+          ) : (
+            <label className="flex items-start gap-2 cursor-pointer">
+              <input type="checkbox" checked={unisci} onChange={(e) => setUnisci(e.target.checked)} className="mt-1" />
+              <span>
+                Unisci all&apos;attività della stessa seduta <strong>«{simile.titolo}»</strong>.
+                Togli la spunta per farne un&apos;attività a sé.
+              </span>
+            </label>
+          )}
+        </div>
+      )}
+
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" disabled={inCorso || !titolo.trim() || !descrizione.trim()} onClick={salva}
           className="px-4 py-2 rounded-lg bg-[#1a3a5c] text-white text-sm font-semibold disabled:opacity-50">
@@ -147,9 +174,21 @@ function Scheda({ f, onFatto }: Readonly<{ f: Frammento; onFatto: () => void }>)
         </button>
         {(f.stato !== "APPROVATO" || !f.eventoId) && (
           <button type="button" disabled={inCorso}
-            onClick={() => chiama("approva", { method: "PUT" }, "Approvato: ora è fra le Attività.", "Porto l'intervento fra le Attività…")}
+            onClick={() => chiama(
+              simile && unisci ? `approva?eventoId=${encodeURIComponent(simile.eventoId)}` : "approva?unisci=false",
+              { method: "PUT" },
+              simile && unisci ? `Approvato e unito all'attività «${simile.titolo}».` : "Approvato: ora è fra le Attività.",
+              "Porto l'intervento fra le Attività…")}
             className="px-4 py-2 rounded-lg border border-[#1a3a5c] text-[#1a3a5c] text-sm font-semibold disabled:opacity-50">
-            Approva e porta in Attività
+            {simile && unisci ? "Approva e unisci" : "Approva e porta in Attività"}
+          </button>
+        )}
+        {f.stato === "APPROVATO" && f.eventoId && simile && (
+          <button type="button" disabled={inCorso}
+            onClick={() => chiama(`approva?eventoId=${encodeURIComponent(simile.eventoId)}`, { method: "PUT" },
+              `Unito all'attività «${simile.titolo}».`, "Unisco le due attività…")}
+            className="px-4 py-2 rounded-lg border border-[#1a3a5c] text-[#1a3a5c] text-sm font-semibold disabled:opacity-50">
+            Unisci all&apos;altra attività
           </button>
         )}
         {f.stato !== "SCARTATO" && (
@@ -189,6 +228,7 @@ export function InterventiConsiglio() {
   const [errore, setErrore] = useState<string | null>(null);
   const [quanti, setQuanti] = useState(PASSO);
   const [filtro, setFiltro] = useState<"" | "PROPOSTO" | "APPROVATO" | "SCARTATO">("");
+  const [simili, setSimili] = useState<Record<string, Simile>>({});
 
   const carica = useCallback(async () => {
     try {
@@ -201,6 +241,11 @@ export function InterventiConsiglio() {
       setVoci(dati.content ?? []);
       setTotale(dati.page?.totalElements ?? dati.content?.length ?? 0);
       setErrore(null);
+      // Proposte di unione: se non arrivano, la pagina funziona lo stesso senza.
+      fetch(`${BASE}/simili`, { cache: "no-store" })
+        .then((x) => (x.ok ? x.json() : {}))
+        .then((x: Record<string, Simile>) => setSimili(x))
+        .catch(() => setSimili({}));
     } catch {
       setErrore("Backend non raggiungibile.");
     }
@@ -243,7 +288,7 @@ export function InterventiConsiglio() {
         <>
           <p className="text-xs text-neutral-500">{totale} interventi{totale > voci.length ? `, mostrati i ${voci.length} più recenti` : ""}</p>
           <ul className="space-y-3">
-            {voci.map((f) => <Scheda key={f.id} f={f} onFatto={carica} />)}
+            {voci.map((f) => <Scheda key={f.id} f={f} simile={simili[f.id]} onFatto={carica} />)}
           </ul>
           {totale > voci.length && (
             <button

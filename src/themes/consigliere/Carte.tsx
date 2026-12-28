@@ -1,5 +1,6 @@
 import type { ApprofondimentoDto, EventoDto } from "@/lib/api";
 import { resolveMediaUrl } from "@/lib/media-url";
+import { tipoAttivita } from "@/lib/tipo-attivita";
 import { deserializeBlocks, isBlockContent } from "@/components/admin/builder/types";
 
 /* ── Testo ─────────────────────────────────────────────────── */
@@ -132,7 +133,7 @@ export function CartaAttivita({ attivita }: Readonly<{ attivita: EventoDto }>) {
       titolo={attivita.titolo}
       href={`/eventi/${attivita.slug}`}
       testo={attivita.descrizione ? riassunto(soloTesto(attivita.descrizione), 220) : undefined}
-      ambito={(attivita.luogo ?? "").toLowerCase().includes("consiglio") ? "In Consiglio" : ambitoDi(attivita.titolo)}
+      ambito={tipoAttivita(attivita)}
     >
       <Allegati attivita={attivita} />
     </RigaAttivita>

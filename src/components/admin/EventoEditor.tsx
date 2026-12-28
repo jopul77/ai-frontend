@@ -12,6 +12,7 @@ import {
 import { PageRenderer } from "@/components/PageRenderer";
 import { api, type EventoInput, type RelatoreDto, type EventoDto } from "@/lib/api";
 import { useSitoAdmin } from "@/components/admin/SitoAdmin";
+import { LUOGO_CONSIGLIO, TIPI_BASE, tipiUsati, tipoAttivita } from "@/lib/tipo-attivita";
 import { makeImagesResponsive } from "@/lib/sanitize-html";
 import { SocialPublishButtons } from "@/components/admin/SocialPublishButtons";
 
@@ -78,6 +79,21 @@ function addHours(hhmm: string, hours: number): string {
 export function EventoEditor({ slug }: { slug?: string }) {
   // Relatori, opzioni della pagina di dettaglio e "da non perdere" sono del sito storico.
   const { storico } = useSitoAdmin();
+  // Tipi di attività (sito del consigliere): quelli di base più quelli già usati.
+  const [tipi, setTipi] = useState<string[]>([...TIPI_BASE]);
+  const [nuovoTipo, setNuovoTipo] = useState("");
+  useEffect(() => {
+    if (storico) return;
+    fetch("/cms-api/eventi?page=0&size=1000")
+      .then((r) => (r.ok ? r.json() : { items: [] }))
+      .then((d: { items?: EventoDto[] }) => setTipi((prima) => {
+        const tutti = tipiUsati(d.items ?? []);
+        for (const t of prima) if (!tutti.some((x) => x.toLowerCase() === t.toLowerCase())) tutti.push(t);
+        return tutti;
+      }))
+      .catch(() => undefined);
+  }, [storico]);
+
   const router = useRouter();
   const [form, setForm] = useState<EventoForm>(EMPTY);
   const [relatori, setRelatori] = useState<RelatoreDto[]>([]);
@@ -230,6 +246,30 @@ export function EventoEditor({ slug }: { slug?: string }) {
       setForm((prev) => ({ ...prev, [key]: value })),
     [],
   );
+
+  /** Sceglie il tipo: i due di base si leggono dal luogo, gli altri sono scritti a parte. */
+  const scegliTipo = (t: string) =>
+    setForm((prev) => {
+      const inAula = prev.luogo.toLowerCase().includes("consiglio");
+      if (t === "In Consiglio") return { ...prev, organizzatori: "", luogo: inAula ? prev.luogo : LUOGO_CONSIGLIO };
+      if (t === "Sul territorio") return { ...prev, organizzatori: "", luogo: inAula ? "" : prev.luogo };
+      return { ...prev, organizzatori: t };
+    });
+
+  const aggiungiTipo = () => {
+    const t = nuovoTipo.trim().replace(/\s+/g, " ");
+    if (!t) return;
+    const esistente = tipi.find((x) => x.toLowerCase() === t.toLowerCase());
+    if (!esistente) setTipi((prima) => [...prima, t]);
+    scegliTipo(esistente ?? t);
+    setNuovoTipo("");
+  };
+
+  // Il tipo dell'attività aperta compare sempre fra i pulsanti, anche se nessun'altra lo usa.
+  useEffect(() => {
+    const t = form.organizzatori.trim();
+    if (t && !storico) setTipi((prima) => (prima.some((x) => x.toLowerCase() === t.toLowerCase()) ? prima : [...prima, t]));
+  }, [form.organizzatori, storico]);
 
   /** Cambia la modalità editor (html ↔ blocks) convertendo il contenuto. */
   const switchEditorMode = useCallback(
@@ -407,7 +447,7 @@ export function EventoEditor({ slug }: { slug?: string }) {
           value={form.titolo}
           onChange={(e) => update("titolo", e.target.value)}
           className="w-full rounded-lg border border-neutral-300 px-4 py-2.5 text-sm focus:border-[#4a90c4] focus:ring-1 focus:ring-[#4a90c4] outline-none"
-          placeholder="Titolo dell'evento"
+          placeholder={storico ? "Titolo dell'evento" : "Es: Sopralluogo al parco di via Gramsci"}
         />
       </div>
 
@@ -445,7 +485,7 @@ export function EventoEditor({ slug }: { slug?: string }) {
             onChange={(e) => update("dataFine", e.target.value)}
             className="w-full rounded-lg border border-neutral-300 px-4 py-2.5 text-sm focus:border-[#4a90c4] focus:ring-1 focus:ring-[#4a90c4] outline-none"
           />
-          <p className="text-xs text-neutral-400 mt-1">Solo per eventi multi-giorno</p>
+          <p className="text-xs text-neutral-400 mt-1">{storico ? "Solo per eventi multi-giorno" : "Solo se dura più giorni"}</p>
         </div>
         <div>
           <label className="block text-sm font-semibold text-neutral-700 mb-1">Ora inizio</label>
@@ -467,6 +507,46 @@ export function EventoEditor({ slug }: { slug?: string }) {
         </div>
       </div>
 
+      {/* Tipo di attività: sul sito è l'etichetta accanto al titolo */}
+      {!storico && (
+        <div>
+          <span className="block text-sm font-semibold text-neutral-700 mb-1">Tipo di attività</span>
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Tipo di attività">
+            {tipi.map((t) => {
+              const attivo = tipoAttivita(form) === t;
+              return (
+                <button
+                  key={t}
+                  type="button"
+                  aria-pressed={attivo}
+                  onClick={() => scegliTipo(t)}
+                  className={`rounded-full border px-4 py-2 text-sm font-medium ${attivo ? "border-[#1a3a5c] bg-[#1a3a5c] text-white" : "border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50"}`}
+                >
+                  {t}
+                </button>
+              );
+            })}
+            <input
+              type="text"
+              value={nuovoTipo}
+              onChange={(e) => setNuovoTipo(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); aggiungiTipo(); } }}
+              placeholder="Nuovo tipo…"
+              aria-label="Nuovo tipo di attività"
+              maxLength={40}
+              className="w-40 rounded-full border border-dashed border-neutral-400 px-4 py-2 text-sm outline-none focus:border-[#4a90c4]"
+            />
+            <button type="button" onClick={aggiungiTipo} disabled={!nuovoTipo.trim()}
+              className="rounded-full border border-neutral-300 px-3 py-2 text-sm text-neutral-700 disabled:opacity-40">
+              Aggiungi
+            </button>
+          </div>
+          <p className="text-xs text-neutral-400 mt-1">
+            Compare accanto al titolo sul sito. Un tipo nuovo resta disponibile per le attività successive.
+          </p>
+        </div>
+      )}
+
       {/* Luogo + Organizzatori */}
       <div className="grid sm:grid-cols-2 gap-4">
         <div>
@@ -476,10 +556,10 @@ export function EventoEditor({ slug }: { slug?: string }) {
             value={form.luogo}
             onChange={(e) => update("luogo", e.target.value)}
             className="w-full rounded-lg border border-neutral-300 px-4 py-2.5 text-sm focus:border-[#4a90c4] focus:ring-1 focus:ring-[#4a90c4] outline-none"
-            placeholder="Es: Aula Magna, Università di RE"
+            placeholder={storico ? "Es: Aula Magna, Università di RE" : "Es: Quartiere Santa Croce, Reggio Emilia"}
           />
         </div>
-        <div>
+        <div className={storico ? undefined : "hidden"}>
           <label className="block text-sm font-semibold text-neutral-700 mb-1">Organizzatori</label>
           <input
             type="text"
@@ -498,7 +578,7 @@ export function EventoEditor({ slug }: { slug?: string }) {
           value={form.indirizzo}
           onChange={(e) => update("indirizzo", e.target.value)}
           className="w-full rounded-lg border border-neutral-300 px-4 py-2.5 text-sm focus:border-[#4a90c4] focus:ring-1 focus:ring-[#4a90c4] outline-none"
-          placeholder="Via Pirandello 12, 22100 Como"
+          placeholder={storico ? "Via Pirandello 12, 22100 Como" : "Es: Piazza Prampolini 1, 42121 Reggio Emilia"}
         />
         <p className="text-xs text-neutral-400 mt-1">
           Usato dal calendar .ics e per l'embed mappa.

@@ -12,33 +12,34 @@ import {
   TrashIcon,
 } from "@/components/admin/RowActionsToolbar";
 import { useSitoAdmin } from "@/components/admin/SitoAdmin";
+import { tipiUsati, tipoAttivita } from "@/lib/tipo-attivita";
 
-type Ordine = "recenti" | "vecchie" | "tipo";
+type Tipo = string;
 
-/** Parametri di ordinamento per il backend. */
-const ORDINAMENTI: Record<Ordine, string> = {
-  recenti: "sort=event_date,desc",
-  vecchie: "sort=event_date,asc",
-  tipo: "sort=location,asc&sort=event_date,desc",
-};
+/** Quante attività si mostrano per volta sul sito del consigliere. */
+const PASSO = 30;
+/** Tetto alle attività caricate in una volta: filtri e ricerca lavorano su queste. */
+const TETTO = 1000;
 
-/** "In Consiglio" per le attività nate da una seduta, "Sul territorio" per le altre. */
-function tipoDi(luogo: string | null | undefined): string {
-  return (luogo ?? "").toLowerCase().includes("consiglio") ? "In Consiglio" : "Sul territorio";
-}
 
 export default function AdminEventiPage() {
   const [data, setData] = useState<PageResponse<EventoDto> | null>(null);
   const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [ordine, setOrdine] = useState<Ordine>("recenti");
   const { storico } = useSitoAdmin();
+  // Sito del consigliere: si carica l'elenco intero, così ricerca, tipo e ordine rispondono subito.
+  const [recentiPrima, setRecentiPrima] = useState(true);
+  const [tipo, setTipo] = useState<Tipo>("");
+  const [cerca, setCerca] = useState("");
+  const [mostrate, setMostrate] = useState(PASSO);
 
   const load = () => {
     setLoading(true);
     setError(null);
-    fetch(`/cms-api/eventi?page=${page}&size=20&${ORDINAMENTI[ordine]}`)
+    fetch(storico
+      ? `/cms-api/eventi?page=${page}&size=20`
+      : `/cms-api/eventi?page=0&size=${TETTO}&sort=event_date,desc`)
       .then((r) => {
         if (!r.ok) throw new Error(`Errore ${r.status} ${r.statusText}`);
         return r.json();
@@ -48,7 +49,17 @@ export default function AdminEventiPage() {
       .finally(() => setLoading(false));
   };
 
-  useEffect(() => { load(); }, [page, ordine]);
+  useEffect(() => { load(); }, [page, storico]);
+
+  const tutte = data?.items ?? [];
+  const quante = (t: Tipo) => (t === "" ? tutte.length : tutte.filter((ev) => tipoAttivita(ev) === t).length);
+  const testo = cerca.trim().toLowerCase();
+  const filtrate = tutte
+    .filter((ev) => tipo === "" || tipoAttivita(ev) === tipo)
+    .filter((ev) => testo === "" || (ev.titolo ?? "").toLowerCase().includes(testo));
+  const ordinate = recentiPrima ? filtrate : [...filtrate].reverse();
+  const righe = storico ? tutte : ordinate.slice(0, mostrate);
+  const TIPI: Tipo[] = ["", ...tipiUsati(tutte)];
 
   const handleDelete = async (slug: string, titolo: string) => {
     if (!confirm(`Eliminare "${titolo}"?`)) return;
@@ -87,15 +98,14 @@ export default function AdminEventiPage() {
           year: "numeric",
         }),
     },
-    {
-      key: "luogo",
-      header: "Luogo",
-      mobileLabel: "Luogo",
-      priority: "md",
-      render: (ev) => ev.luogo || "—",
-    },
     ...(storico
-      ? []
+      ? [{
+          key: "luogo",
+          header: "Luogo",
+          mobileLabel: "Luogo",
+          priority: "md",
+          render: (ev: EventoDto) => ev.luogo || "—",
+        } as ColumnDef<EventoDto>]
       : [{
           key: "tipo",
           header: "Tipo",
@@ -103,7 +113,7 @@ export default function AdminEventiPage() {
           priority: "md",
           render: (ev: EventoDto) => (
             <span className="inline-block rounded-full bg-neutral-100 px-2.5 py-0.5 text-xs font-semibold text-neutral-700 whitespace-nowrap">
-              {tipoDi(ev.luogo)}
+              {tipoAttivita(ev)}
             </span>
           ),
         } as ColumnDef<EventoDto>]),
@@ -124,18 +134,39 @@ export default function AdminEventiPage() {
         </Link>
       </div>
 
-      <label className="mb-4 flex items-center gap-2 text-sm text-neutral-600">
-        Ordina per
-        <select
-          value={ordine}
-          onChange={(e) => { setPage(0); setOrdine(e.target.value as Ordine); }}
-          className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm text-neutral-800"
-        >
-          <option value="recenti">Data, dalla più recente</option>
-          <option value="vecchie">Data, dalla più vecchia</option>
-          {!storico && <option value="tipo">Tipo (In Consiglio, Sul territorio)</option>}
-        </select>
-      </label>
+      {!storico && (
+        <div className="mb-4 flex flex-wrap items-center gap-3">
+          <input
+            type="search"
+            value={cerca}
+            onChange={(e) => { setMostrate(PASSO); setCerca(e.target.value); }}
+            placeholder="Cerca nel titolo…"
+            aria-label="Cerca nel titolo"
+            className="w-full sm:w-72 rounded-lg border border-neutral-300 px-3 py-2 text-sm"
+          />
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Filtra per tipo">
+            {TIPI.map((t) => (
+              <button
+                key={t || "tutte"}
+                type="button"
+                aria-pressed={tipo === t}
+                onClick={() => { setMostrate(PASSO); setTipo(t); }}
+                className={`rounded-full border px-3 py-1.5 text-sm font-medium ${tipo === t ? "border-[#1a3a5c] bg-[#1a3a5c] text-white" : "border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50"}`}
+              >
+                {t || "Tutte"} <span className={tipo === t ? "opacity-80" : "text-neutral-400"}>{quante(t)}</span>
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => setRecentiPrima((v) => !v)}
+            className="ml-auto rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm text-neutral-700 hover:bg-neutral-50"
+            title="Inverti l'ordine per data"
+          >
+            {recentiPrima ? "↓ Dalla più recente" : "↑ Dalla più vecchia"}
+          </button>
+        </div>
+      )}
 
       {error && (
         <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
@@ -145,11 +176,11 @@ export default function AdminEventiPage() {
 
       <ResponsiveTable
         columns={columns}
-        rows={data?.items ?? []}
+        rows={righe}
         keyFn={(ev) => ev.id}
         loading={loading}
         actionsWidthClass="w-56"
-        emptyText={storico ? "Nessun evento trovato" : "Nessuna attività"}
+        emptyText={storico ? "Nessun evento trovato" : tutte.length > 0 ? "Nessuna attività con questi filtri" : "Nessuna attività"}
         actions={(ev) => (
           // UX cleanup: Modifica/Elimina come icone, separate dai social
           // tramite separatore verticale, per ridurre rumore visivo.
@@ -185,8 +216,18 @@ export default function AdminEventiPage() {
         )}
       />
 
+      {!storico && ordinate.length > righe.length && (
+        <button
+          type="button"
+          onClick={() => setMostrate((n) => n + PASSO)}
+          className="mt-4 w-full rounded-lg border border-neutral-300 bg-white py-2 text-sm font-medium text-[#1a3a5c] hover:bg-neutral-50"
+        >
+          Mostra altre {Math.min(PASSO, ordinate.length - righe.length)} (ne restano {ordinate.length - righe.length})
+        </button>
+      )}
+
       {/* Pagination */}
-      {data && data.totalPages > 1 && (
+      {storico && data && data.totalPages > 1 && (
         <div className="flex items-center justify-center gap-2 mt-4">
           <button
             disabled={page === 0}
