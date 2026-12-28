@@ -59,6 +59,18 @@ export function riassunto(testo: string, max = 180): string {
   return `${taglio.slice(0, Math.max(taglio.lastIndexOf(" "), 80))}…`;
 }
 
+/**
+ * Anteprima che si chiude alla fine di una frase intera, senza puntini; se la prima frase è
+ * più lunga del limite, si accorcia a fine parola come {@link riassunto}.
+ */
+export function riassuntoAFrasi(testo: string, max = 260): string {
+  const t = testo.replace(/\s+/g, " ").trim();
+  if (t.length <= max) return t;
+  const dentro = t.slice(0, max);
+  const fine = Math.max(dentro.lastIndexOf(". "), dentro.lastIndexOf("! "), dentro.lastIndexOf("? "));
+  return fine > max / 3 ? dentro.slice(0, fine + 1) : riassunto(t, max);
+}
+
 /** Indirizzo pubblico del sito, senza barra finale ("" se non configurato). */
 export function baseSito(): string {
   return (process.env.SITE_URL || process.env.AUTH_URL || "").replace(/\/$/, "");
@@ -127,14 +139,20 @@ export function RigaAttivita({
 }
 
 export function CartaAttivita({ attivita }: Readonly<{ attivita: EventoDto }>) {
+  // Nell'elenco il testo è un'anteprima: quando è accorciato, un link porta alla pagina intera.
+  const intero = attivita.descrizione ? soloTesto(attivita.descrizione) : "";
+  const anteprima = riassuntoAFrasi(intero, 260);
   return (
     <RigaAttivita
       data={attivita.data}
       titolo={attivita.titolo}
       href={`/eventi/${attivita.slug}`}
-      testo={attivita.descrizione ? riassunto(soloTesto(attivita.descrizione), 220) : undefined}
+      testo={anteprima || undefined}
       ambito={tipoAttivita(attivita)}
     >
+      {anteprima.length < intero.length && (
+        <p className="files"><a className="link" href={`/eventi/${attivita.slug}`}>Leggi tutto</a></p>
+      )}
       <Allegati attivita={attivita} />
     </RigaAttivita>
   );

@@ -498,3 +498,8 @@ html.tc-lock {background:#0F2140}
 }
 /* La foto dei contatti e' una scena larga con le persone in basso: li' si tiene la parte bassa. */
 .tema-consigliere .foto.bassa { object-position: 50% 75%; }
+
+/* Nelle pagine chiare i collegamenti (video, documenti, "Leggi tutto") sono blu: il bianco
+   previsto per le sezioni scure li rendeva invisibili. */
+.tema-consigliere .interna .link, .tema-consigliere .st-body .link { color: var(--cob); }
+.tema-consigliere .sec.navy .link, .tema-consigliere .cobalt .link { color: #fff; }
