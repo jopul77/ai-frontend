@@ -12,6 +12,7 @@ import {
   paragrafi,
   riassunto,
 } from "./Carte";
+import { MediaAttivita } from "./Media";
 import { ElencoVoci, LinkInterventi, dataSeduta, frammentiPubblicati, titoloDaPunto, vociAttivita } from "./Consiglio";
 
 /**
@@ -108,6 +109,7 @@ export async function DettaglioAttivita({ attivita }: Readonly<{ attivita: Event
           {corpo && <div dangerouslySetInnerHTML={{ __html: corpo }} />}
         </div>
         <Allegati attivita={attivita} />
+        <MediaAttivita attivita={attivita} />
 
         {frammenti.length > 0 && (
           <>
