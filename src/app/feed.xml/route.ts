@@ -17,6 +17,7 @@
  */
 
 import { api, type ApprofondimentoDto, type EventoDto } from "@/lib/api";
+import { isTemaStorico } from "@/lib/pagine-fisse";
 import type { NextRequest } from "next/server";
 
 export const revalidate = 1800; // 30min — i feed reader fanno polling frequente
@@ -65,6 +66,8 @@ function truncateHtml(html: string | null | undefined, max = 2000): string {
 }
 
 export async function GET(req: NextRequest) {
+  // Intestazione e contatti del feed sono quelli del sito storico: altrove non va servito.
+  if (!(await isTemaStorico())) return new Response("Not found", { status: 404 });
   const baseUrl = resolveBaseUrl(req);
 
   // Fetch in parallelo: 20 approfondimenti recenti + 10 eventi prossimi

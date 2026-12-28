@@ -5,12 +5,17 @@
  * L'invio non è ancora collegato al backend: il modulo lo dichiara e il
  * pulsante non spedisce nulla.
  */
-export function BloccoContatti({ idPrefisso, foto }: Readonly<{ idPrefisso: string; foto?: string }>) {
+export function BloccoContatti({
+  idPrefisso,
+  foto,
+  titoloPrincipale = false,
+}: Readonly<{ idPrefisso: string; foto?: string; titoloPrincipale?: boolean }>) {
+  const titolo = "Hai una segnalazione? Scrivimi, ti rispondo.";
   return (
     <div className="wrap two">
       <div>
         <p className="eyebrow">Contatti</p>
-        <h2>Hai una segnalazione? Scrivimi, ti rispondo.</h2>
+        {titoloPrincipale ? <h1 className="come-h2">{titolo}</h1> : <h2>{titolo}</h2>}
         <p className="sub">
           Un&apos;idea, un problema nel tuo quartiere, una domanda sul Consiglio: leggo tutto e rispondo.
         </p>

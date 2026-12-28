@@ -141,7 +141,7 @@ export function PaginaTema({
       <section className="sec soft interna">
         <div className="wrap">
           {etichetta && <p className="eyebrow">{etichetta}</p>}
-          {!ripetuto(titolo, contenuto) && <h1>{titolo}</h1>}
+          {!ripetuto(titolo, contenuto) && (aperturaDi(contenuto) ? <h2>{titolo}</h2> : <h1>{titolo}</h1>)}
           <Corpo contenuto={contenuto} />
           {avviso && <p className="vuoto">{avviso}</p>}
           <p className="more"><a href="/">Torna alla home</a></p>
@@ -159,7 +159,7 @@ export function PaginaChiSono({ titolo, contenuto }: Readonly<{ titolo: string; 
       <section className="sec soft interna" id="bio">
         <div className="wrap">
           <p className="eyebrow">Chi sono</p>
-          <h1>{titolo}</h1>
+          {aperturaDi(contenuto) ? <h2>{titolo}</h2> : <h1>{titolo}</h1>}
           <div className="story">
             {paragrafi(contenuto).map((p) => <p key={p.slice(0, 40)}>{p}</p>)}
           </div>
@@ -180,7 +180,7 @@ export function PaginaImpegni({ titolo, contenuto }: Readonly<{ titolo: string; 
       <Apertura contenuto={contenuto} />
       <section className="sec navy interna" id="ragioni">
         <div className="wrap">
-          {!ripetuto(titolo, contenuto) && <h1>{titolo}</h1>}
+          {!ripetuto(titolo, contenuto) && (aperturaDi(contenuto) ? <h2>{titolo}</h2> : <h1>{titolo}</h1>)}
           <div className="why">
             {riquadri(contenuto).map((r) => (
               <div key={r.titolo}>
@@ -199,19 +199,18 @@ export function PaginaImpegni({ titolo, contenuto }: Readonly<{ titolo: string; 
 export function PaginaContatti({ contenuto }: Readonly<{ contenuto?: string | null }>) {
   return (
     <>
-      <Apertura contenuto={contenuto} />
+      {/* L'apertura della pagina ripeterebbe il testo del blocco: qui se ne usa solo la foto. */}
+      <section className="sec cobalt" id="contatti">
+        <BloccoContatti idPrefisso="pagina" foto={aperturaDi(contenuto)?.immagine || undefined} titoloPrincipale />
+      </section>
       {parti(contenuto).length > 0 && (
         <section className="sec soft interna">
           <div className="wrap">
-            <p className="eyebrow">Contatti</p>
-            <h1>Come raggiungermi</h1>
+            <h2>Come raggiungermi</h2>
             <Corpo contenuto={contenuto} />
           </div>
         </section>
       )}
-      <section className="sec cobalt" id="contatti">
-        <BloccoContatti idPrefisso="pagina" />
-      </section>
     </>
   );
 }

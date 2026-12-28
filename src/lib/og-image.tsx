@@ -48,11 +48,15 @@ export interface OgCardProps {
    * Quando presente, viene sfumata con overlay scuro per leggibilita' del testo.
    */
   bgImageUrl?: string;
+  /** Nome mostrato sulla card; se manca, quello del sito storico. */
+  brand?: string;
+  /** Riga sotto il nome; se manca con un brand proprio, non compare. */
+  brandLocation?: string;
 }
 
 /** Branding fisso al footer della card. */
-const BRAND_LABEL = "Centro Culturale Blaise Pascal";
-const BRAND_LOCATION = "Reggio Emilia · dal 1986";
+const BRAND_LABEL_STORICO = "Centro Culturale Blaise Pascal";
+const BRAND_LOCATION_STORICO = "Reggio Emilia · dal 1986";
 
 /**
  * Costruisce il JSX della card OG. Da usare come {@code element} del
@@ -65,8 +69,12 @@ export function ogCard({
   kind = "default",
   logoUrl,
   bgImageUrl,
+  brand,
+  brandLocation,
 }: OgCardProps): ReactElement {
   const accent = ACCENTS[kind];
+  const BRAND_LABEL = brand || BRAND_LABEL_STORICO;
+  const BRAND_LOCATION = brand ? brandLocation ?? "" : BRAND_LOCATION_STORICO;
 
   return (
     <div
@@ -227,4 +235,20 @@ export function ogCard({
       />
     </div>
   );
+}
+
+/**
+ * Marchio da mettere sulle card: sul sito storico logo e nome di sempre, sugli altri
+ * il nome del sito e nessun logo altrui.
+ */
+export async function marchioOg(baseUrl: string): Promise<Pick<OgCardProps, "logoUrl" | "brand" | "brandLocation">> {
+  const { getSiteProfile } = await import("@/lib/site");
+  const { themeOf } = await import("@/lib/theme");
+  try {
+    const site = await getSiteProfile();
+    if (themeOf(site) !== "default") return { brand: site.name || "", brandLocation: site.description || "" };
+  } catch {
+    // profilo non leggibile: si resta sul marchio storico
+  }
+  return { logoUrl: `${baseUrl}/logo.png` };
 }

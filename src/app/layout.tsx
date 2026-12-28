@@ -121,7 +121,6 @@ export async function generateMetadata(): Promise<Metadata> {
     description: site.description || undefined,
     ...(base ? { metadataBase: new URL(base) } : {}),
     openGraph: { title: nome, description: site.description || undefined, siteName: nome, locale: "it_IT", type: "website" },
-    alternates: { types: { "application/atom+xml": "/feed.xml" } },
   };
 }
 

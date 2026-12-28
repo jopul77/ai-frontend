@@ -64,7 +64,7 @@ export async function GET(req: NextRequest) {
   ];
 
   const body = [
-    "# Centro Culturale Blaise Pascal — robots.txt",
+    `# ${new URL(baseUrl).host} — robots.txt`,
     "# Generato dinamicamente: vedi src/app/robots.txt/route.ts",
     "",
     "# ── Regole generiche per tutti gli user-agent ──",

@@ -24,6 +24,7 @@
  */
 
 import type { NextRequest } from "next/server";
+import { isTemaStorico } from "@/lib/pagine-fisse";
 
 export const revalidate = 3600; // 1h — cambia con la frequenza dei contenuti CMS
 
@@ -37,6 +38,8 @@ function resolveBaseUrl(req: NextRequest): string {
 }
 
 export async function GET(req: NextRequest) {
+  // Il testo descrive il sito storico: sugli altri siti non va servito.
+  if (!(await isTemaStorico())) return new Response("Not found", { status: 404 });
   const baseUrl = resolveBaseUrl(req);
   const body = `# Centro Culturale Blaise Pascal
 

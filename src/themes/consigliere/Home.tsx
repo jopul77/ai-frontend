@@ -157,7 +157,7 @@ export async function ConsigliereHome({ site }: Readonly<{ site: SiteProfile }>)
           <div className="btns">
             {chiSono && <a className="btn pri" href="#bio">Chi sono</a>}
             {conAttivita && <a className="btn ghost" href="#attivita">Attività in Comune</a>}
-            {conNews && <a className="btn ghost" href="#news">News</a>}
+            {conNews && news.length > 0 && <a className="btn ghost" href="#news">News</a>}
           </div>
         </div>
         <div className="hero-img">

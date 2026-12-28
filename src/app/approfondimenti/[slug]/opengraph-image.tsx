@@ -9,9 +9,9 @@
 import { ImageResponse } from "next/og";
 import { api } from "@/lib/api";
 import { resolveMediaUrl } from "@/lib/media-url";
-import { ogCard, OG_SIZE, OG_CONTENT_TYPE } from "@/lib/og-image";
+import { ogCard, marchioOg, OG_SIZE, OG_CONTENT_TYPE } from "@/lib/og-image";
 
-export const alt = "Approfondimento — Centro Culturale Blaise Pascal";
+export const alt = "Anteprima della pagina";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 export const revalidate = 3600;
@@ -20,6 +20,7 @@ export default async function Image({ params }: { params: { slug: string } }) {
   const baseUrl =
     process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ||
     "https://ccpascal.it";
+  const marchio = await marchioOg(baseUrl);
 
   let item;
   try {
@@ -29,7 +30,7 @@ export default async function Image({ params }: { params: { slug: string } }) {
       ogCard({
         title: "Approfondimento",
         kind: "articolo",
-        logoUrl: `${baseUrl}/logo.png`,
+        ...marchio,
       }),
       size,
     );
@@ -53,7 +54,7 @@ export default async function Image({ params }: { params: { slug: string } }) {
       title: item.titolo,
       subtitle: subtitle || undefined,
       kind: "articolo",
-      logoUrl: `${baseUrl}/logo.png`,
+      ...marchio,
       bgImageUrl,
     }),
     size,

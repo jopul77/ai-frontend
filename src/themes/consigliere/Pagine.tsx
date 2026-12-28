@@ -120,14 +120,14 @@ export async function DettaglioAttivita({ attivita }: Readonly<{ attivita: Event
                   key={f.id}
                   data={dataSeduta(f.sedutaData)}
                   titolo={titoloDaPunto(f.puntoOdg)}
-                  testo={f.testo ? riassunto(f.testo, 420) : undefined}
+                  testo={f.sintesi?.descrizione || undefined}
                   ambito="In Consiglio"
                 >
                   <LinkInterventi frammenti={[f]} />
                 </RigaAttivita>
               ))}
             </div>
-            <p className="more">Trascrizione automatica della seduta, non rivista.</p>
+            <p className="more">Le parole esatte sono nel video della seduta.</p>
           </>
         )}
 

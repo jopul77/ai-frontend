@@ -32,6 +32,7 @@
  */
 
 import { api, type EventoDto, type ApprofondimentoDto, type PostDto, type PageDto, type RelatoreDto } from "@/lib/api";
+import { isTemaStorico } from "@/lib/pagine-fisse";
 import { fetchYouTubeChannelVideos, type YouTubeVideoEntry } from "@/lib/youtube-rss";
 import { resolveChannelId, resolveExcludedVideoIds } from "@/lib/youtube-admin-settings";
 import type { NextRequest } from "next/server";
@@ -50,8 +51,12 @@ const STATIC_ROUTES: Array<{ path: string; priority: number; changefreq: string 
   { path: "/sostienici",      priority: 0.5, changefreq: "yearly" },
 ];
 
+/** Pagine che esistono solo sul sito storico. */
+const SOLO_STORICO = new Set(["/chi-siamo", "/sostienici"]);
+
 export async function GET(req: NextRequest) {
   const baseUrl = resolveBaseUrl(req);
+  const storico = await isTemaStorico();
   // BUG-FIX youtube-admin-settings:
   //   Channel ID e video esclusi sono risolti via cookie (preview admin)
   //   con fallback su env var. Permette all'editore di testare un altro
@@ -88,7 +93,7 @@ export async function GET(req: NextRequest) {
 
   const xml = buildSitemapXml({
     baseUrl,
-    staticRoutes: STATIC_ROUTES,
+    staticRoutes: storico ? STATIC_ROUTES : STATIC_ROUTES.filter((r) => !SOLO_STORICO.has(r.path)),
     eventi,
     approfondimenti,
     posts,
@@ -231,6 +236,8 @@ function buildSitemapXml(input: {
 
   // 5) Pagine CMS (custom pages)
   for (const pg of pages) {
+    // "homepage" e "home" sono il contenuto della home: il loro indirizzo e' "/".
+    if (pg.slug === "homepage" || pg.slug === "home") continue;
     const loc = `${baseUrl}/${pg.slug}`;
     const lastmod = isoOrNull(pg.publishedAt);
     lines.push(urlEntry({ loc, lastmod, changefreq: "monthly", priority: 0.5 }));

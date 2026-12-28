@@ -116,7 +116,8 @@ export function raggruppa(frammenti: Frammento[]): InterventoConsiglio[] {
         chiave,
         data: dataSeduta(f.sedutaData),
         titolo: titoloDaPunto(f.puntoOdg),
-        estratto: riassunto(f.testo ?? "", 260),
+        // La trascrizione automatica non si pubblica: il testo arriva solo dalla sintesi rivista.
+        estratto: "",
         citazione: null,
         frammenti: [f],
       });

@@ -21,11 +21,21 @@ async function haChiSono(): Promise<boolean> {
  * Voci del menu: dipendono dai moduli attivi nel profilo. "Chi sono" compare
  * solo quando la sezione esiste, per non avere una voce che non porta a nulla.
  */
-export function vociMenu(site: SiteProfile, conChiSono: boolean): VoceMenu[] {
+/** La voce News compare solo quando c'è almeno una notizia pubblicata. */
+async function haNews(): Promise<boolean> {
+  try {
+    const r = await api.approfondimenti.list({ page: 0, size: 1 });
+    return (r?.items?.length ?? 0) > 0;
+  } catch {
+    return false;
+  }
+}
+
+export function vociMenu(site: SiteProfile, conChiSono: boolean, conNews = true): VoceMenu[] {
   const voci: VoceMenu[] = [{ href: "/", etichetta: "Home" }];
   if (conChiSono && isModuleEnabled(site, "pages")) voci.push({ href: "/#bio", etichetta: "Chi sono" });
   if (isModuleEnabled(site, "eventi")) voci.push({ href: "/#attivita", etichetta: "Attività in Comune" });
-  if (isModuleEnabled(site, "pressSearch") || isModuleEnabled(site, "approfondimenti")) {
+  if (conNews && (isModuleEnabled(site, "pressSearch") || isModuleEnabled(site, "approfondimenti"))) {
     voci.push({ href: "/#news", etichetta: "News" });
   }
   voci.push({ href: "/#contatti", etichetta: "Contatti" });
@@ -54,14 +64,14 @@ export async function ConsigliereShell({
 }: Readonly<{ site: SiteProfile; children: ReactNode }>) {
   const nome = site.name || "Il tuo nome";
   const { motto, ruolo } = mottoERuolo(site);
-  const conChiSono = await haChiSono();
+  const [conChiSono, conNews] = await Promise.all([haChiSono(), haNews()]);
 
   return (
     <Cornice
       classe={`tema-consigliere ${testo.variable} ${firma.variable}`}
       testata={
         <>
-          <Testata nome={nome} voci={vociMenu(site, conChiSono)} />
+          <Testata nome={nome} voci={vociMenu(site, conChiSono, conNews)} />
           <div className="trico" aria-hidden="true"><i /><i /><i /></div>
         </>
       }

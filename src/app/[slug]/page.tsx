@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { PageRenderer } from "@/components/PageRenderer";
 import type { Metadata } from "next";
 import { isTemaStorico } from "@/lib/pagine-fisse";
@@ -67,6 +67,8 @@ export default async function PageDetailPage({
 
   // Fuori dal sito storico le pagine prendono il formato del tema.
   if (!(await isTemaStorico())) {
+    // "homepage" e' il contenuto della home: non ha un indirizzo suo.
+    if (slug === "homepage") permanentRedirect("/");
     return <PaginaPerSlug slug={slug} titolo={page.title} contenuto={page.content} />;
   }
 

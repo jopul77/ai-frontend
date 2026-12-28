@@ -220,6 +220,12 @@ const nextConfig = {
     // (es. cmspring.ccpascal.cloud) viene BLOCCATA da img-src. headers() gira a
     // server-start → legge l'env a runtime. Se non impostato → solo gli host di
     // default (Quarkus invariato).
+    // Gli indirizzi del backend storico servono solo al sito storico: un build fatto per un
+    // altro sito (NEXT_PUBLIC_SITE_ID impostato) non li autorizza.
+    const sitoBuild = (process.env.NEXT_PUBLIC_SITE_ID || "").trim();
+    const cspStorico = sitoBuild && sitoBuild !== "default"
+      ? ""
+      : " https://cms.ccpascal.cloud https://ccpascal.cloud https://cms.ccpascal.it https://cmspring.ccpascal.cloud https://cmspring.ccpascal.it";
     let cspMedia = "";
     try {
       if (process.env.PUBLIC_MEDIA_BASE_URL) {
@@ -259,12 +265,12 @@ const nextConfig = {
               "font-src 'self' https://fonts.gstatic.com data:",
               // Immagini: self + backend media (ENTRAMBI gli stack, host statici
               // così la CSP non dipende da PUBLIC_MEDIA_BASE_URL) + YouTube + Iubenda.
-              `img-src 'self' data: blob: https://cms.ccpascal.cloud https://ccpascal.cloud https://cms.ccpascal.it https://cmspring.ccpascal.cloud https://cmspring.ccpascal.it${cspMedia} https://img.youtube.com https://*.ytimg.com https://www.iubenda.com`,
+              `img-src 'self' data: blob:${cspStorico}${cspMedia} https://img.youtube.com https://*.ytimg.com https://www.iubenda.com`,
               // Frame: YouTube embed + Iubenda iframe della policy + Amazon Music
               // (embed podcast/episodi) + Spotify (embed podcast/episodi).
               "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://www.iubenda.com https://music.amazon.com https://music.amazon.it https://open.spotify.com",
               // Connect (fetch/xhr): self + backend API (entrambi gli stack) + Iubenda
-              `connect-src 'self' https://cms.ccpascal.cloud https://ccpascal.cloud https://cms.ccpascal.it https://cmspring.ccpascal.cloud https://cmspring.ccpascal.it${cspMedia} https://cdn.iubenda.com https://embeds.iubenda.com https://cs.iubenda.com`,
+              `connect-src 'self'${cspStorico}${cspMedia} https://cdn.iubenda.com https://embeds.iubenda.com https://cs.iubenda.com`,
               // Niente plugin/object obsoleti
               "object-src 'none'",
               // No-base hijacking

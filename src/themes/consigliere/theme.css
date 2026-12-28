@@ -462,3 +462,6 @@ html.tc-lock {background:#0F2140}
 .tema-consigliere .stampa li { padding: 16px 0; border-bottom: 1px solid var(--line); display: grid; gap: 4px; }
 .tema-consigliere .stampa a { font-weight: 600; font-size: 18px; color: var(--navy); text-decoration: underline; text-underline-offset: 4px; }
 .tema-consigliere .stampa span { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--cob); }
+
+/* titolo principale con l'aspetto di un titolo di sezione (pagina Contatti) */
+.tema-consigliere .two h1.come-h2 { font-size: clamp(30px, 3.9vw, 52px); line-height: 1.08; font-weight: 600; margin: 0 0 18px; overflow-wrap: normal; }
