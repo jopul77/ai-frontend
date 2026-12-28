@@ -398,3 +398,9 @@ html.tc-lock {background:#0F2140}
 .tema-consigliere .hero.senza-img { display: block; }
 .tema-consigliere .hero.senza-img .hero-txt { max-width: 60rem; }
 .tema-consigliere .hero.senza-img { min-height: 0; }
+/* titolo dei contatti: nella colonna stretta la parola più lunga deve starci
+   intera, senza mandare a capo il punto interrogativo */
+.tema-consigliere .two h2 { overflow-wrap: normal; word-break: normal; hyphens: manual; }
+@media (min-width: 901px) {
+  .tema-consigliere .two h2 { font-size: clamp(30px, 3.9vw, 52px); line-height: 1.08; }
+}

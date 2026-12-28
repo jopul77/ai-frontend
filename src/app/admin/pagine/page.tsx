@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { pagineDelSito } from "@/lib/site-pages";
 import { useSitoAdmin } from "@/components/admin/SitoAdmin";
+import { ImportaPacchetto } from "@/components/admin/ImportaPacchetto";
 import { api, type PageDto } from "@/lib/api";
 
 /**
@@ -100,6 +101,8 @@ export default function AdminPaginePage() {
           Nuova pagina
         </Link>
       </div>
+
+      <ImportaPacchetto />
 
       {/* Griglia pagine del sito (fisse) */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

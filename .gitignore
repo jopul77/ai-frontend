@@ -20,3 +20,6 @@ Thumbs.db
 
 # log
 npm-debug.log*
+
+# pacchetti di contenuti dei singoli siti (testi e foto): mai nel repository
+/.contenuti

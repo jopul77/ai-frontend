@@ -123,6 +123,11 @@ function Corpo({ contenuto }: Readonly<{ contenuto: string | null | undefined }>
   );
 }
 
+/** Il titolo della sezione si omette quando l'apertura lo ha già detto. */
+function ripetuto(titolo: string, contenuto: string | null | undefined): boolean {
+  return aperturaDi(contenuto)?.titolo.trim().toLowerCase() === titolo.trim().toLowerCase();
+}
+
 /** Pagina generica: sezione chiara con etichetta, titolo e testo. */
 export function PaginaTema({
   etichetta,
@@ -136,7 +141,7 @@ export function PaginaTema({
       <section className="sec soft interna">
         <div className="wrap">
           {etichetta && <p className="eyebrow">{etichetta}</p>}
-          <h1>{titolo}</h1>
+          {!ripetuto(titolo, contenuto) && <h1>{titolo}</h1>}
           <Corpo contenuto={contenuto} />
           {avviso && <p className="vuoto">{avviso}</p>}
           <p className="more"><a href="/">Torna alla home</a></p>
@@ -175,7 +180,7 @@ export function PaginaImpegni({ titolo, contenuto }: Readonly<{ titolo: string; 
       <Apertura contenuto={contenuto} />
       <section className="sec navy interna" id="ragioni">
         <div className="wrap">
-          <h1>{titolo}</h1>
+          {!ripetuto(titolo, contenuto) && <h1>{titolo}</h1>}
           <div className="why">
             {riquadri(contenuto).map((r) => (
               <div key={r.titolo}>
