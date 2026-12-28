@@ -26,8 +26,9 @@ export function Cornice({
     <div className={classe}>
       <Effetti />
       <div id="page">
+        <a className="salta" href="#contenuto">Vai al contenuto</a>
         {testata}
-        <main>{children}</main>
+        <main id="contenuto" tabIndex={-1}>{children}</main>
         {pie}
       </div>
       {/* Il pannello a schede viene montato qui, fuori dalla pagina che rimpicciolisce. */}

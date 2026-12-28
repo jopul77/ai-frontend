@@ -503,3 +503,78 @@ html.tc-lock {background:#0F2140}
    previsto per le sezioni scure li rendeva invisibili. */
 .tema-consigliere .interna .link, .tema-consigliere .st-body .link { color: var(--cob); }
 .tema-consigliere .sec.navy .link, .tema-consigliere .cobalt .link { color: #fff; }
+
+/* ══════════ Usabilità, accessibilità, fluidità ══════════ */
+
+/* Fuoco sempre visibile per chi naviga da tastiera: doppio anello, leggibile su chiaro e su scuro. */
+.tema-consigliere :focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--navy);
+  border-radius: 6px;
+}
+.tema-consigliere input:focus-visible, .tema-consigliere textarea:focus-visible {
+  outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px var(--navy);
+}
+.tema-consigliere main:focus { outline: none; }
+
+/* "Vai al contenuto": compare solo quando riceve il fuoco, per saltare il menu. */
+.tema-consigliere .salta {
+  position: absolute; left: 12px; top: -80px; z-index: 100;
+  background: #fff; color: var(--navy); font-weight: 700; padding: 12px 18px; border-radius: 10px;
+  text-decoration: none; transition: top .15s;
+}
+.tema-consigliere .salta:focus { top: 12px; }
+
+/* Bersagli comodi per il dito: almeno 44 punti. */
+.tema-consigliere .burger, .tema-consigliere .st-close, .tema-consigliere .st-tabs button,
+.tema-consigliere .btn, .tema-consigliere .filtri a { min-height: 44px; }
+.tema-consigliere .st-close { display: inline-flex; align-items: center; justify-content: center; }
+.tema-consigliere .burger { align-items: center; justify-content: center; }
+.tema-consigliere footer a { display: inline-block; padding: 10px 4px; }
+@media (max-width: 900px) {
+  .tema-consigliere .burger { display: inline-flex; padding: 9px 18px; }
+  .tema-consigliere nav a { min-height: 44px; display: flex; align-items: center; }
+}
+
+/* Collegamenti nel testo: si riconoscono senza affidarsi al solo colore. */
+.tema-consigliere .story a, .tema-consigliere .link, .tema-consigliere .more a { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.tema-consigliere .link[target="_blank"]::after { content: " \2197"; font-weight: 400; }
+
+/* Le ancore non finiscono sotto il menu fisso. */
+.tema-consigliere [id] { scroll-margin-top: 84px; }
+
+/* Testo: righe non troppo lunghe, niente vedove nei titoli. */
+.tema-consigliere .story, .tema-consigliere .row p { max-width: 68ch; }
+.tema-consigliere p { text-wrap: pretty; }
+
+/* Elenchi lunghi: il browser disegna solo le righe vicine allo schermo, lo scorrimento resta fluido. */
+.tema-consigliere .st-body .row, .tema-consigliere .interna .row {
+  content-visibility: auto; contain-intrinsic-size: auto 220px;
+}
+.tema-consigliere .st-body { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-gutter: stable; }
+
+/* Passaggio morbido da una pagina all'altra, dove il browser lo sa fare. */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
+
+/* Chi ha chiesto meno movimento: niente scorrimento animato, niente dissolvenze fra pagine. */
+@media (prefers-reduced-motion: reduce) {
+  html:has(.tema-consigliere) { scroll-behavior: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+  .tema-consigliere .hero-img img { transform: none !important; }
+}
+
+/* Chi ha chiesto più contrasto: bordi e testi secondari più decisi. */
+@media (prefers-contrast: more) {
+  .tema-consigliere { --mut: #1f2c44; --line: #5b6f93; }
+  .tema-consigliere .row, .tema-consigliere .pcard { border: 2px solid var(--navy); }
+}
+
+/* Stampa: solo il contenuto, nero su bianco. */
+@media print {
+  .tema-consigliere .nav, .tema-consigliere .trico, .tema-consigliere .progress, .tema-consigliere .stage,
+  .tema-consigliere footer, .tema-consigliere form, .tema-consigliere .salta { display: none !important; }
+  .tema-consigliere, .tema-consigliere .sec, .tema-consigliere .hero { background: #fff !important; color: #000 !important; }
+  .tema-consigliere a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 11px; }
+}

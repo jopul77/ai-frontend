@@ -166,7 +166,7 @@ export async function ConsigliereHome({ site }: Readonly<{ site: SiteProfile }>)
         <div className="hero-img">
           {ritratto && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={ritratto} alt={`Ritratto di ${nome}`} />
+            <img src={ritratto} alt={`Ritratto di ${nome}`} fetchPriority="high" decoding="async" />
           )}
         </div>
       </section>
@@ -187,7 +187,7 @@ export async function ConsigliereHome({ site }: Readonly<{ site: SiteProfile }>)
             </div>
             {fotoChiSono && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img className="foto" src={fotoChiSono} alt="" loading="lazy" />
+              <img className="foto" src={fotoChiSono} alt={`${nome}, ritratto`} loading="lazy" decoding="async" />
             )}
           </div>
         </section>
@@ -200,7 +200,7 @@ export async function ConsigliereHome({ site }: Readonly<{ site: SiteProfile }>)
             <div className={fotoImpegni ? "con-foto foto-prima" : undefined}>
               {fotoImpegni && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img className="foto" src={fotoImpegni} alt="" loading="lazy" />
+                <img className="foto" src={fotoImpegni} alt="" loading="lazy" decoding="async" />
               )}
               <div className="why">
                 {listaRiquadri.map((r) => (

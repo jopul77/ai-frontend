@@ -69,7 +69,30 @@ export function Pannello({ schede }: Readonly<{ schede: SchedaPannello[] }>) {
       50,
     );
     const suTasto = (e: KeyboardEvent) => {
-      if (e.key === "Escape") chiudi();
+      if (e.key === "Escape") {
+        chiudi();
+        return;
+      }
+      // Tab non esce dal pannello: dall'ultimo elemento torna al primo e viceversa.
+      if (e.key !== "Tab" || !riquadro.current) return;
+      const fuochi = Array.from(
+        riquadro.current.querySelectorAll<HTMLElement>(
+          'a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => el.offsetParent !== null);
+      if (fuochi.length === 0) return;
+      const primo = fuochi[0], ultimo = fuochi[fuochi.length - 1];
+      const attuale = document.activeElement as HTMLElement | null;
+      if (!riquadro.current.contains(attuale)) {
+        e.preventDefault();
+        primo.focus();
+      } else if (e.shiftKey && attuale === primo) {
+        e.preventDefault();
+        ultimo.focus();
+      } else if (!e.shiftKey && attuale === ultimo) {
+        e.preventDefault();
+        primo.focus();
+      }
     };
     window.addEventListener("keydown", suTasto);
     return () => {
@@ -115,6 +138,16 @@ export function Pannello({ schede }: Readonly<{ schede: SchedaPannello[] }>) {
               aria-selected={attiva === s.id}
               aria-controls={`tc-vista-${s.id}`}
               className={attiva === s.id ? "on" : undefined}
+              tabIndex={attiva === s.id ? 0 : -1}
+              onKeyDown={(e) => {
+                // Frecce per passare da una scheda all'altra, come nelle schede di sistema.
+                if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+                e.preventDefault();
+                const i = schede.findIndex((x) => x.id === s.id);
+                const prossima = schede[(i + (e.key === "ArrowRight" ? 1 : schede.length - 1)) % schede.length];
+                seleziona(prossima.id);
+                document.getElementById(`tc-scheda-${prossima.id}`)?.focus();
+              }}
               onClick={() => seleziona(s.id)}
             >
               {s.etichetta}
@@ -131,6 +164,7 @@ export function Pannello({ schede }: Readonly<{ schede: SchedaPannello[] }>) {
             role="tabpanel"
             aria-labelledby={`tc-scheda-${s.id}`}
             className={s.classe ? `view ${s.classe}` : "view"}
+            tabIndex={0}
             hidden={attiva !== s.id}
           >
             {s.contenuto}

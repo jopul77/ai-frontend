@@ -93,10 +93,12 @@ export function Allegati({ attivita }: Readonly<{ attivita: EventoDto }>) {
   return (
     <p className="files">
       {attivita.videoUrl && (
-        <a className="link" href={attivita.videoUrl} target="_blank" rel="noopener noreferrer">Guarda il video</a>
+        <a className="link" href={attivita.videoUrl} target="_blank" rel="noopener noreferrer"
+          aria-label={`Guarda il video: ${attivita.titolo} (si apre in una nuova scheda)`}>Guarda il video</a>
       )}
       {documenti.map((d) => (
-        <a key={d.id} className="link" href={d.url} target="_blank" rel="noopener noreferrer">Apri il PDF</a>
+        <a key={d.id} className="link" href={d.url} target="_blank" rel="noopener noreferrer"
+          aria-label={`Apri il PDF di: ${attivita.titolo} (si apre in una nuova scheda)`}>Apri il PDF</a>
       ))}
     </p>
   );
@@ -151,7 +153,9 @@ export function CartaAttivita({ attivita }: Readonly<{ attivita: EventoDto }>) {
       ambito={tipoAttivita(attivita)}
     >
       {anteprima.length < intero.length && (
-        <p className="files"><a className="link" href={`/eventi/${attivita.slug}`}>Leggi tutto</a></p>
+        <p className="files">
+          <a className="link" href={`/eventi/${attivita.slug}`} aria-label={`Leggi tutto: ${attivita.titolo}`}>Leggi tutto</a>
+        </p>
       )}
       <Allegati attivita={attivita} />
     </RigaAttivita>
