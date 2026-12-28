@@ -85,7 +85,7 @@ export async function ConsigliereHome({ site }: Readonly<{ site: SiteProfile }>)
       etichetta: "Attività",
       contenuto: (
         <>
-          <p className="eyebrow">Attività in Comune</p>
+          <p className="eyebrow">Attività</p>
           <h2>In aula e fuori</h2>
           {attivita.length > 0 ? (
             <ElencoVoci voci={attivita.slice(0, QUANTE_VOCI)} />
@@ -105,7 +105,8 @@ export async function ConsigliereHome({ site }: Readonly<{ site: SiteProfile }>)
       ),
     });
   }
-  if (conNews) {
+  // La scheda News compare solo quando c'è almeno una notizia, come la voce del menu.
+  if (conNews && news.length > 0) {
     schede.push({
       id: "news",
       etichetta: "News",
@@ -156,7 +157,7 @@ export async function ConsigliereHome({ site }: Readonly<{ site: SiteProfile }>)
           </p>
           <div className="btns">
             {chiSono && <a className="btn pri" href="#bio">Chi sono</a>}
-            {conAttivita && <a className="btn ghost" href="#attivita">Attività in Comune</a>}
+            {conAttivita && <a className="btn ghost" href="#attivita">Attività</a>}
             {conNews && news.length > 0 && <a className="btn ghost" href="#news">News</a>}
           </div>
         </div>

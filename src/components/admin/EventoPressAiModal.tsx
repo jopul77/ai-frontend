@@ -89,14 +89,18 @@ export function EventoPressAiModal({
     return set;
   }, [existingItems]);
 
-  const runSearch = async () => {
+  /** Vero dopo una ricerca allargata: lo dice l'intestazione dell'elenco. */
+  const [ampia, setAmpia] = useState(false);
+
+  const runSearch = async (allarga = false) => {
+    setAmpia(allarga);
     setLoading(true);
     setError(null);
     setCandidates([]);
     setSelected(new Set());
     setAiProvider(null);
     try {
-      const res = await api.eventi.ai.pressSearch(slug);
+      const res = await api.eventi.ai.pressSearch(slug, allarga);
       setAiProvider(res.aiProvider ?? null);
       // Guardia difensiva: se il backend non restituisce `candidates` (errore o
       // shape inattesa) usiamo una lista vuota invece di crashare su forEach.
@@ -211,7 +215,9 @@ export function EventoPressAiModal({
 
           {!loading && !error && candidates.length === 0 && (
             <div className="text-sm text-neutral-500 italic py-6 text-center">
-              {storico ? "Nessun articolo trovato dall'AI per questo evento." : "Nessun articolo pertinente trovato: meglio nessuna proposta che articoli fuori tema."}
+              {storico ? "Nessun articolo trovato dall'AI per questo evento." : ampia
+                ? "Nessun articolo nemmeno allargando la ricerca."
+                : "Nessun articolo pertinente trovato. Con «Allarga la ricerca», qui sotto, i criteri diventano meno severi."}
             </div>
           )}
 
@@ -306,12 +312,23 @@ export function EventoPressAiModal({
           <div className="flex gap-2">
             <button
               type="button"
-              onClick={() => void runSearch()}
+              onClick={() => void runSearch(false)}
               disabled={loading || attaching}
               className="text-xs text-neutral-600 hover:text-[#1a3a5c] hover:bg-neutral-100 px-3 py-2 rounded-lg disabled:opacity-50"
             >
               🔁 Ricerca di nuovo
             </button>
+            {!storico && (
+              <button
+                type="button"
+                onClick={() => void runSearch(true)}
+                disabled={loading || attaching}
+                title="Periodo più lungo e criteri meno severi: può proporre anche articoli solo vicini al tema"
+                className={`text-xs px-3 py-2 rounded-lg border disabled:opacity-50 ${ampia ? "border-[#1a3a5c] bg-[#1a3a5c] text-white" : "border-neutral-300 text-neutral-700 hover:bg-neutral-100"}`}
+              >
+                🔎 Allarga la ricerca
+              </button>
+            )}
             <button
               type="button"
               onClick={onClose}

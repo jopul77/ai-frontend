@@ -1546,8 +1546,8 @@ export const api = {
      * Operazione lenta: 20-40s tipici.
      */
     ai: {
-      pressSearch: (slug: string) =>
-        mutate<EventoPressSearchResultDto>(`/eventi/${slug}/ai/press-search`, {
+      pressSearch: (slug: string, ampia = false) =>
+        mutate<EventoPressSearchResultDto>(`/eventi/${slug}/ai/press-search${ampia ? "?ampia=true" : ""}`, {
           method: "POST",
         }),
     },

@@ -34,7 +34,7 @@ async function haNews(): Promise<boolean> {
 export function vociMenu(site: SiteProfile, conChiSono: boolean, conNews = true): VoceMenu[] {
   const voci: VoceMenu[] = [{ href: "/", etichetta: "Home" }];
   if (conChiSono && isModuleEnabled(site, "pages")) voci.push({ href: "/#bio", etichetta: "Chi sono" });
-  if (isModuleEnabled(site, "eventi")) voci.push({ href: "/#attivita", etichetta: "Attività in Comune" });
+  if (isModuleEnabled(site, "eventi")) voci.push({ href: "/#attivita", etichetta: "Attività" });
   if (conNews && (isModuleEnabled(site, "pressSearch") || isModuleEnabled(site, "approfondimenti"))) {
     voci.push({ href: "/#news", etichetta: "News" });
   }

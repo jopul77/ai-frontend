@@ -52,7 +52,7 @@ export async function ElencoAttivita({ pagina }: Readonly<{ pagina: number }>) {
   return (
     <section className="sec interna">
       <div className="wrap">
-        <p className="eyebrow">Attività in Comune</p>
+        <p className="eyebrow">Attività</p>
         <h1>In aula e fuori</h1>
         {voci.length > 0 ? (
           <ElencoVoci voci={voci} />
@@ -101,7 +101,7 @@ export async function DettaglioAttivita({ attivita }: Readonly<{ attivita: Event
   return (
     <section className="sec interna">
       <article className="wrap">
-        <p className="eyebrow"><a href="/#attivita">Attività in Comune</a></p>
+        <p className="eyebrow"><a href="/#attivita">Attività</a></p>
         <h1>{attivita.titolo}</h1>
         <p className="meta">{[giorno(attivita.data), attivita.luogo].filter(Boolean).join(" · ")}</p>
         <div className="story">

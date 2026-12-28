@@ -465,3 +465,7 @@ html.tc-lock {background:#0F2140}
 
 /* titolo principale con l'aspetto di un titolo di sezione (pagina Contatti) */
 .tema-consigliere .two h1.come-h2 { font-size: clamp(30px, 3.9vw, 52px); line-height: 1.08; font-weight: 600; margin: 0 0 18px; overflow-wrap: normal; }
+
+/* Niente parole spezzate a fine riga: vanno a capo intere ("Bi-blioteca", "at-tuazione"). */
+.tema-consigliere, .tema-consigliere * { hyphens: manual; -webkit-hyphens: manual; }
+.tema-consigliere h1, .tema-consigliere h2, .tema-consigliere h3 { overflow-wrap: break-word; word-break: normal; text-wrap: balance; }
