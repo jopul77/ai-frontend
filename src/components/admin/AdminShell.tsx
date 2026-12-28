@@ -3,8 +3,10 @@
 import { signOut, useSession } from "next-auth/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { SitoAdminProvider } from "./SitoAdmin";
+import { testo } from "@/themes/consigliere/fonts";
+import "./admin-sito.css";
 
 interface NavItem {
   label: string;
@@ -247,9 +249,22 @@ const SOLO_ALTRI_SITI = new Set(["/admin/consiglio", "/admin/rassegna"]);
 
 /** Nomi delle voci sugli altri siti. */
 const NOMI_ALTRI_SITI: Record<string, string> = {
+  "/admin": "Inizio",
   "/admin/eventi": "Attività",
   "/admin/approfondimenti": "News",
+  "/admin/ai-settings": "Motori di scrittura",
+  "/admin/ai-feedback": "Giudizi sui testi proposti",
+  "/admin/ai-corrections": "Correzioni ai testi proposti",
+  "/admin/ai-stats": "Uso dei motori",
+  "/admin/queue-monitor": "Lavori in coda",
+  "/admin/media-cleanup": "Pulizia dei file",
 };
+
+/** Ordine delle voci sugli altri siti: prima ciò che si usa ogni giorno. */
+const ORDINE_ALTRI_SITI = [
+  "/admin", "/admin/eventi", "/admin/approfondimenti", "/admin/rassegna", "/admin/consiglio",
+  "/admin/pagine", "/admin/relatori", "/admin/categorie", "/admin/tags",
+];
 
 export function AdminShell({
                              user,
@@ -315,6 +330,14 @@ export function AdminShell({
     .filter((item) => (conLogo ? !SOLO_ALTRI_SITI.has(item.href) : !SOLO_SITO_STORICO.has(item.href)))
     .map((item) => (conLogo ? item : { ...item, label: NOMI_ALTRI_SITI[item.href] ?? item.label }));
 
+  const posto = (href: string) => {
+    const i = ORDINE_ALTRI_SITI.indexOf(href);
+    return i < 0 ? ORDINE_ALTRI_SITI.length : i;
+  };
+  const voci = conLogo ? filteredNav : [...filteredNav].sort((a, b) => posto(a.href) - posto(b.href));
+  // Sugli altri siti le voci tecniche stanno in fondo, sotto un titolo.
+  const primaTecnica = conLogo ? undefined : voci.find((v) => !ORDINE_ALTRI_SITI.includes(v.href))?.href;
+
   useEffect(() => { setMobileOpen(false); }, [pathname]);
 
   useEffect(() => {
@@ -324,7 +347,7 @@ export function AdminShell({
     return () => { document.body.style.overflow = prev; };
   }, [mobileOpen]);
 
-  const currentLabel = NAV.find((n) => isActive(n.href))?.label ?? "Admin";
+  const currentLabel = voci.find((n) => n.href !== "/admin" && isActive(n.href))?.label ?? voci.find((n) => isActive(n.href))?.label ?? "Area riservata";
 
   const SidebarInner = (
       <>
@@ -332,13 +355,14 @@ export function AdminShell({
           <Link href="/admin" className="flex items-center gap-2">
             {conLogo && <img src="/logo.png" alt="" className="h-9 w-auto rounded" />}
             <div className="leading-tight text-left">
-              <span className="text-[10px] uppercase tracking-wider text-white/60 block">Admin</span>
+              <span className="text-[10px] uppercase tracking-wider text-white/60 block">{conLogo ? "Admin" : "Area riservata"}</span>
               <span className="text-sm font-bold text-white">{nomeSito}</span>
             </div>
           </Link>
           <button
               type="button"
               onClick={() => setMobileOpen(false)}
+              aria-label="Chiudi il menu"
               className="md:hidden p-1.5 rounded text-white/60 hover:text-white hover:bg-white/10"
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -348,9 +372,10 @@ export function AdminShell({
         </div>
 
         <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
-          {filteredNav.map((item) => (
+          {voci.map((item) => (
+              <Fragment key={item.href}>
+              {item.href === primaTecnica && <p className="menu-gruppo">Impostazioni</p>}
               <Link
-                  key={item.href}
                   href={item.href}
                   // py-3 su mobile (<768px) per portare il touch target a >=44px
                   // — su desktop torniamo a py-2.5 per densita' tipica admin.
@@ -361,9 +386,10 @@ export function AdminShell({
                           : "text-white/60 hover:text-white hover:bg-white/5"
                   }`}
               >
-                {item.icon}
+                {conLogo && item.icon}
                 {item.label}
               </Link>
+              </Fragment>
           ))}
         </nav>
 
@@ -385,7 +411,7 @@ export function AdminShell({
   );
 
   return (
-      <div className="fixed inset-0 z-[100] flex h-dvh bg-neutral-100">
+      <div className={`fixed inset-0 z-[100] flex h-dvh bg-neutral-100 ${conLogo ? "" : `admin-sito ${testo.variable}`}`}>
         <aside className="hidden md:flex flex-col w-60 bg-[#0f2235] text-white shrink-0">
           {SidebarInner}
         </aside>
@@ -409,6 +435,7 @@ export function AdminShell({
             <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
+                aria-label="Apri il menu"
                 className="md:hidden -ml-1 p-2 rounded-lg text-[#1a3a5c] hover:bg-neutral-100"
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -417,7 +444,7 @@ export function AdminShell({
             </button>
 
             <h1 className="text-base sm:text-lg font-bold text-[#1a3a5c] truncate flex-1 min-w-0 text-left">
-              <span className="hidden sm:inline">Pannello di Amministrazione</span>
+              <span className="hidden sm:inline">{conLogo ? "Pannello di Amministrazione" : currentLabel}</span>
               <span className="sm:hidden">{currentLabel}</span>
             </h1>
 

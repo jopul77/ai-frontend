@@ -35,11 +35,11 @@ const STATUS_BADGE: Record<string, { bg: string; text: string; label: string }> 
  * NON mostriamo il badge per non sporcare la UI con info ridondante.
  */
 const PIPELINE_BADGE: Record<string, { bg: string; text: string; label: string; pulse?: boolean }> = {
-  SCREENSHOT_PENDING: { bg: "bg-blue-100", text: "text-blue-700", label: "📸 Screenshot…", pulse: true },
-  AI_PENDING:         { bg: "bg-indigo-100", text: "text-indigo-700", label: "🤖 AI…", pulse: true },
-  POST_PROCESSING:    { bg: "bg-violet-100", text: "text-violet-700", label: "📤 Embedding/reply…", pulse: true },
+  SCREENSHOT_PENDING: { bg: "bg-blue-100", text: "text-blue-700", label: "Screenshot…", pulse: true },
+  AI_PENDING:         { bg: "bg-indigo-100", text: "text-indigo-700", label: "AI…", pulse: true },
+  POST_PROCESSING:    { bg: "bg-violet-100", text: "text-violet-700", label: "Embedding/reply…", pulse: true },
   FAILED:             { bg: "bg-red-100", text: "text-red-700", label: "⚠️ Pipeline FAILED" },
-  PENDING:            { bg: "bg-neutral-100", text: "text-neutral-600", label: "⏳ In attesa", pulse: true },
+  PENDING:            { bg: "bg-neutral-100", text: "text-neutral-600", label: "In attesa", pulse: true },
 };
 
 export default function AdminApprofondimentiPage() {
@@ -202,7 +202,7 @@ export default function AdminApprofondimentiPage() {
                     >
                       {a.titolo}
                     </Link>
-                    {a.aiSuggestionJson && <span className="text-[10px] bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded-full font-semibold">🤖 AI</span>}
+                    {a.aiSuggestionJson && <span className="text-[10px] bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded-full font-semibold">AI</span>}
                     {pipelineBadge(a.pipelineStatus)}
                   </div>
                   {/* Mobile-only: show status badge inline since Stato column is hidden on <sm */}
@@ -218,19 +218,19 @@ export default function AdminApprofondimentiPage() {
                       {/* Q-WA-VAR-A5: badge sorgente con USER_SUPPLIED in evidenza */}
                       Sorgente: {
                         a.descriptionSource === "USER_SUPPLIED" ? (
-                          <span className="text-blue-700 font-semibold">👤 Testo dell&apos;editore</span>
+                          <span className="text-blue-700 font-semibold">Testo dell&apos;editore</span>
                         ) : a.descriptionSource === "AI_WITH_CITATION" ? (
-                          "🤖 AI + citazione"
+                          "AI + citazione"
                         ) : a.descriptionSource === "AI_LOW_CONFIDENCE" ? (
                           "⚠️ AI (low confidence)"
                         ) : a.descriptionSource === "AI_TRUNCATED" ? (
-                          "🤖 AI (troncato)"
+                          "AI (troncato)"
                         ) : a.descriptionSource === "AI_NO_CITATION" ? (
-                          "🤖 AI (no citazione)"
+                          "AI (no citazione)"
                         ) : a.descriptionSource === "AI_SUGGESTION" ? (
-                          "🤖 AI"
+                          "AI"
                         ) : (
-                          "📰 Estratto"
+                          "Estratto"
                         )
                       }
                     </div>
@@ -288,7 +288,7 @@ export default function AdminApprofondimentiPage() {
                               title="Riporta in bozza"
                               className="text-amber-700 hover:text-amber-900 font-semibold text-[11px] uppercase bg-amber-100 hover:bg-amber-200 border border-amber-300 px-2.5 py-1.5 rounded shadow-sm disabled:opacity-50"
                             >
-                              📝 Bozza
+                              Bozza
                             </button>
                           )}
                           {a.status === "DRAFT" && (

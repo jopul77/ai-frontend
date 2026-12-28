@@ -313,7 +313,7 @@ export function PostEditor({ slug }: { slug?: string }) {
               className={`px-3 py-1 rounded-md text-[11px] font-semibold transition-colors ${
                 contentTab === "preview" ? "bg-white text-[#1a3a5c] shadow-sm" : "text-neutral-500 hover:text-neutral-700"
               }`}>
-              👁 Anteprima
+              Anteprima
             </button>
           </div>
         </div>

@@ -11,10 +11,10 @@ type SortDir = "asc" | "desc";
 type VersionFilter = "all" | "v2" | "v1" | "needs-review";
 
 const SOURCE_BADGE: Record<string, { label: string; bg: string; text: string }> = {
-  AI_SUGGESTION: { label: "🤖 AI", bg: "bg-purple-100", text: "text-purple-700" },
-  AI:            { label: "🤖 AI", bg: "bg-purple-100", text: "text-purple-700" },
-  TEXT_EXTRACT:  { label: "📰 Estratto", bg: "bg-amber-100", text: "text-amber-700" },
-  EXTRACT:       { label: "📰 Estratto", bg: "bg-amber-100", text: "text-amber-700" },
+  AI_SUGGESTION: { label: "AI", bg: "bg-purple-100", text: "text-purple-700" },
+  AI:            { label: "AI", bg: "bg-purple-100", text: "text-purple-700" },
+  TEXT_EXTRACT:  { label: "Estratto", bg: "bg-amber-100", text: "text-amber-700" },
+  EXTRACT:       { label: "Estratto", bg: "bg-amber-100", text: "text-amber-700" },
   MANUAL:        { label: "✏️ Manuale", bg: "bg-blue-100", text: "text-blue-700" },
 };
 
@@ -200,7 +200,7 @@ export default function AdminAiFeedbackPage() {
           </div>
           {stats.dateAccuracy && (
             <div className="bg-white rounded-xl border border-neutral-200 p-4">
-              <div className="text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-1">📅 Date corrette</div>
+              <div className="text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-1">Date corrette</div>
               <div className="flex items-baseline gap-2">
                 <span className="text-2xl font-bold text-emerald-600">{stats.dateAccuracy.correct}</span>
                 <span className="text-neutral-400">/</span>
@@ -217,7 +217,7 @@ export default function AdminAiFeedbackPage() {
           )}
           {stats.authorAccuracy && (
             <div className="bg-white rounded-xl border border-neutral-200 p-4">
-              <div className="text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-1">👤 Autori corretti</div>
+              <div className="text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-1">Autori corretti</div>
               <div className="flex items-baseline gap-2">
                 <span className="text-2xl font-bold text-emerald-600">{stats.authorAccuracy.correct}</span>
                 <span className="text-neutral-400">/</span>
@@ -264,7 +264,7 @@ export default function AdminAiFeedbackPage() {
         <div className="grid sm:grid-cols-2 gap-4 mb-8">
           {bestCases.length > 0 && (
             <div>
-              <h3 className="text-sm font-bold text-emerald-700 mb-2 flex items-center gap-1.5">🏆 Migliori Performance AI</h3>
+              <h3 className="text-sm font-bold text-emerald-700 mb-2 flex items-center gap-1.5">Migliori Performance AI</h3>
               <div className="space-y-2">
                 {bestCases.map((fb) => (
                   <Link key={fb.id} href={`/admin/approfondimenti/${fb.approfondimentoId}/edit`}

@@ -215,7 +215,7 @@ export default function AdminMediaCleanupPage() {
             disabled={previewLoading || runLoading}
             className="inline-flex items-center gap-2 bg-white border border-neutral-300 text-neutral-700 px-4 py-2 rounded-lg hover:bg-neutral-50 transition-colors text-sm font-medium disabled:opacity-50"
           >
-            {previewLoading ? "⏳ Scansione…" : "🔍 Anteprima"}
+            {previewLoading ? "Scansione…" : "Anteprima"}
           </button>
           <button
             type="button"
@@ -223,7 +223,7 @@ export default function AdminMediaCleanupPage() {
             disabled={runLoading || previewLoading}
             className="inline-flex items-center gap-2 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors text-sm font-semibold disabled:opacity-50"
           >
-            {runLoading ? "⏳ Pulizia in corso…" : "🗑 Esegui pulizia"}
+            {runLoading ? "Pulizia in corso…" : "Esegui pulizia"}
           </button>
         </div>
 

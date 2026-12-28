@@ -239,7 +239,7 @@ export function EventoMediaManager({ slug }: { slug: string }) {
           title="Cerca articoli pubblicati online su questo evento e proponili come allegati"
           className="flex-shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-purple-200 bg-purple-50 px-3 py-2 text-xs font-semibold text-purple-700 hover:bg-purple-100 disabled:opacity-50"
         >
-          🤖 Recupera dalla stampa con AI
+          Recupera dalla stampa con AI
         </button>
       </div>
 
@@ -322,7 +322,7 @@ export function EventoMediaManager({ slug }: { slug: string }) {
             </div>
             {addType === "GALLERY" && (
               <p className="text-[11px] text-emerald-700">
-                💡 Selezione multipla attiva: tieni premuto <kbd className="px-1 py-0.5 bg-white border border-neutral-300 rounded text-[10px]">Ctrl</kbd>
+                Selezione multipla attiva: tieni premuto <kbd className="px-1 py-0.5 bg-white border border-neutral-300 rounded text-[10px]">Ctrl</kbd>
                 <span className="opacity-60"> (Windows/Linux) o </span>
                 <kbd className="px-1 py-0.5 bg-white border border-neutral-300 rounded text-[10px]">⌘</kbd>
                 <span className="opacity-60"> (Mac) per scegliere piu&apos; foto in un colpo solo.</span>
@@ -430,7 +430,7 @@ export function EventoMediaManager({ slug }: { slug: string }) {
           existingItems={items}
           onClose={() => setShowPressAi(false)}
           onAttached={(count) => {
-            setLastAdded(`📰 ${count} articol${count === 1 ? "o" : "i"} di stampa allegat${count === 1 ? "o" : "i"} dall'AI`);
+            setLastAdded(`${count} articol${count === 1 ? "o" : "i"} di stampa allegat${count === 1 ? "o" : "i"} dall'AI`);
             setTimeout(() => setLastAdded(null), 5000);
             load();
           }}

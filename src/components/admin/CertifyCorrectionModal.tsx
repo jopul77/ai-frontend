@@ -326,7 +326,7 @@ export function CertifyCorrectionModal({
                 Salvataggio…
               </>
             ) : (
-              <>🎓 Certifica correzione</>
+              <>Certifica correzione</>
             )}
           </button>
         </div>
@@ -394,7 +394,7 @@ function DiffRow({ diff, onToggle }: { diff: FieldDiff; onToggle: () => void }) 
                   : "bg-white text-neutral-600 hover:bg-neutral-50"
               }`}
             >
-              🤖 AI
+              AI
             </button>
             <button
               type="button"
@@ -416,7 +416,7 @@ function DiffRow({ diff, onToggle }: { diff: FieldDiff; onToggle: () => void }) 
           (non c'e' differenza, sprechiamo meno spazio). */}
       <div className="hidden sm:grid sm:grid-cols-2 sm:divide-x divide-neutral-200">
         <div className="p-3 space-y-1">
-          <div className="text-[10px] font-bold uppercase text-purple-600 tracking-wide">🤖 Proposta AI</div>
+          <div className="text-[10px] font-bold uppercase text-purple-600 tracking-wide">Proposta AI</div>
           <div className="text-xs text-neutral-700 whitespace-pre-wrap break-words min-h-[1.5em]">
             {aiPreview || <span className="italic text-neutral-400">— vuoto —</span>}
           </div>
@@ -432,7 +432,7 @@ function DiffRow({ diff, onToggle }: { diff: FieldDiff; onToggle: () => void }) 
       <div className="sm:hidden p-3 space-y-1">
         {(diff.changed && mobileTab === "ai") ? (
           <>
-            <div className="text-[10px] font-bold uppercase text-purple-600 tracking-wide">🤖 Proposta AI</div>
+            <div className="text-[10px] font-bold uppercase text-purple-600 tracking-wide">Proposta AI</div>
             <div className="text-xs text-neutral-700 whitespace-pre-wrap break-words min-h-[1.5em]">
               {aiPreview || <span className="italic text-neutral-400">— vuoto —</span>}
             </div>

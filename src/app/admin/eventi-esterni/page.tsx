@@ -172,7 +172,7 @@ export default function AdminEventiEsterniPage() {
                   <p className="font-medium text-neutral-800 truncate">{e.title}</p>
                   <p className="text-xs text-neutral-500">
                     {e.data}{e.oraInizio ? ` · ${e.oraInizio.slice(0, 5)}` : ""}{e.location ? ` — ${e.location}` : ""}
-                    {e.heroCarousel ? " · 🎠 hero" : ""}{e.daNonPerdere ? " · ⭐ home" : ""}
+                    {e.heroCarousel ? " · hero" : ""}{e.daNonPerdere ? " · ⭐ home" : ""}
                   </p>
                 </div>
                 <div className="flex gap-1.5 shrink-0">

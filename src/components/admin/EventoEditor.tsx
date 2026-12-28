@@ -608,13 +608,13 @@ export function EventoEditor({ slug }: { slug?: string }) {
               className={`px-3 py-1 rounded-md text-[11px] font-semibold transition-colors ${
                 editorMode === "html" ? "bg-white text-[#1a3a5c] shadow-sm" : "text-neutral-500 hover:text-neutral-700"
               }`}>
-              📝 HTML
+              HTML
             </button>
             <button type="button" onClick={() => switchEditorMode("blocks")}
               className={`px-3 py-1 rounded-md text-[11px] font-semibold transition-colors ${
                 editorMode === "blocks" ? "bg-white text-[#1a3a5c] shadow-sm" : "text-neutral-500 hover:text-neutral-700"
               }`}>
-              🧱 Blocchi
+              Blocchi
             </button>
           </div>
 
@@ -629,7 +629,7 @@ export function EventoEditor({ slug }: { slug?: string }) {
               className={`px-3 py-1 rounded-md text-[11px] font-semibold transition-colors ${
                 contentTab === "preview" ? "bg-white text-[#1a3a5c] shadow-sm" : "text-neutral-500 hover:text-neutral-700"
               }`}>
-              👁 Anteprima
+              Anteprima
             </button>
           </div>
         </div>
@@ -814,7 +814,7 @@ export function EventoEditor({ slug }: { slug?: string }) {
               </div>
             )}
             {!volantinoPreview && form.volantinoMediaId && (
-              <span className="text-xs text-neutral-500 py-1">📄 File #{form.volantinoMediaId}</span>
+              <span className="text-xs text-neutral-500 py-1">File #{form.volantinoMediaId}</span>
             )}
             <button type="button" onClick={() => volantinoInputRef.current?.click()} disabled={uploadingVolantino}
               className="px-3 py-1.5 rounded-lg border border-dashed border-neutral-300 text-xs text-neutral-500 hover:border-[#4a90c4] hover:text-[#4a90c4] transition-colors disabled:opacity-50">
@@ -843,7 +843,7 @@ export function EventoEditor({ slug }: { slug?: string }) {
           <EventoMediaManager slug={slug} />
         ) : (
           <div className="rounded-lg border border-dashed border-neutral-300 bg-neutral-50 p-4 text-xs text-neutral-500">
-            <div className="font-semibold text-neutral-600 mb-1">📎 Allegati media</div>
+            <div className="font-semibold text-neutral-600 mb-1">Allegati media</div>
             Potrai aggiungere video (YouTube/URL o file), gallerie di foto, PDF,
             diapositive e note subito dopo aver salvato l&apos;evento.
           </div>
@@ -853,7 +853,7 @@ export function EventoEditor({ slug }: { slug?: string }) {
       {storico && (<>
       {/* Opzioni di visualizzazione pagina dettaglio */}
       <div className="border-t border-neutral-200 pt-5">
-        <h3 className="text-sm font-semibold text-neutral-700 mb-1">🎨 Visualizzazione pagina</h3>
+        <h3 className="text-sm font-semibold text-neutral-700 mb-1">Visualizzazione pagina</h3>
         <p className="text-xs text-neutral-400 mb-3">
           Come appare la pagina dettaglio dell&apos;evento per questo specifico evento.
         </p>
@@ -865,9 +865,9 @@ export function EventoEditor({ slug }: { slug?: string }) {
               onChange={(e) => update("sidebarMode", e.target.value as "compact" | "full" | "hidden")}
               className="w-full rounded border border-neutral-300 px-2.5 py-1.5 text-sm bg-white focus:border-[#4a90c4] outline-none"
             >
-              <option value="compact">📜 Compatta (auto-scroll)</option>
-              <option value="full">📋 Versione intera</option>
-              <option value="hidden">🚫 Nascosta</option>
+              <option value="compact">Compatta (auto-scroll)</option>
+              <option value="full">Versione intera</option>
+              <option value="hidden">Nascosta</option>
             </select>
           </div>
 
@@ -879,11 +879,11 @@ export function EventoEditor({ slug }: { slug?: string }) {
               disabled={form.sidebarMode !== "compact"}
               className="w-full rounded border border-neutral-300 px-2.5 py-1.5 text-sm bg-white focus:border-[#4a90c4] outline-none disabled:opacity-50"
             >
-              <option value={90000}>🏃 Veloce (1.5 min)</option>
-              <option value={180000}>🚶 Normale (3 min)</option>
-              <option value={240000}>🐢 Lenta (4 min) — default</option>
-              <option value={360000}>🐌 Molto lenta (6 min)</option>
-              <option value={600000}>💤 Finta statica (10 min)</option>
+              <option value={90000}>Veloce (1.5 min)</option>
+              <option value={180000}>Normale (3 min)</option>
+              <option value={240000}>Lenta (4 min) — default</option>
+              <option value={360000}>Molto lenta (6 min)</option>
+              <option value={600000}>Finta statica (10 min)</option>
             </select>
             <p className="text-[10px] text-neutral-400 mt-1">Applicata solo alla modalità compatta.</p>
           </div>
@@ -897,7 +897,7 @@ export function EventoEditor({ slug }: { slug?: string }) {
             >
               <option value="above">⬆️ Sopra la sidebar (default)</option>
               <option value="below">⬇️ Sotto la sidebar</option>
-              <option value="hidden">🚫 Nessun media nella sidebar</option>
+              <option value="hidden">Nessun media nella sidebar</option>
             </select>
             <p className="text-[10px] text-neutral-400 mt-1">I media inline nel corpo pagina sono comunque sempre visibili.</p>
           </div>

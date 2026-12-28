@@ -176,7 +176,7 @@ export function EventoPressAiModal({
         <div className="flex items-start justify-between gap-3 border-b border-neutral-200 px-5 py-4">
           <div>
             <h2 className="text-lg font-bold text-neutral-800 flex items-center gap-2">
-              🤖 Rassegna stampa con AI
+              Rassegna stampa con AI
               <AiProviderBadge provider={aiProvider} />
             </h2>
             <p className="text-xs text-neutral-500 mt-0.5">
@@ -316,7 +316,7 @@ export function EventoPressAiModal({
               disabled={loading || attaching}
               className="text-xs text-neutral-600 hover:text-[#1a3a5c] hover:bg-neutral-100 px-3 py-2 rounded-lg disabled:opacity-50"
             >
-              🔁 Ricerca di nuovo
+              Ricerca di nuovo
             </button>
             {!storico && (
               <button
@@ -326,7 +326,7 @@ export function EventoPressAiModal({
                 title="Periodo più lungo e criteri meno severi: può proporre anche articoli solo vicini al tema"
                 className={`text-xs px-3 py-2 rounded-lg border disabled:opacity-50 ${ampia ? "border-[#1a3a5c] bg-[#1a3a5c] text-white" : "border-neutral-300 text-neutral-700 hover:bg-neutral-100"}`}
               >
-                🔎 Allarga la ricerca
+                Allarga la ricerca
               </button>
             )}
             <button

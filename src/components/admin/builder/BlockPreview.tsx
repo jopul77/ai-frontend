@@ -134,7 +134,7 @@ export function BlockPreview({ block, onUpdate }: BlockPreviewProps) {
       return (
         <div className="p-6">
           {block.props.variant === "section" && (
-            <div className="text-[9px] font-bold text-[#4a90c4] uppercase tracking-wider mb-2">📐 Stile sezione (sfondo gradiente)</div>
+            <div className="text-[9px] font-bold text-[#4a90c4] uppercase tracking-wider mb-2">Stile sezione (sfondo gradiente)</div>
           )}
           <blockquote className="border-l-4 border-[#4a90c4] pl-5 italic text-neutral-700 text-lg leading-relaxed">
             &ldquo;{block.props.text}&rdquo;
@@ -143,7 +143,7 @@ export function BlockPreview({ block, onUpdate }: BlockPreviewProps) {
             <p className="mt-3 pl-5 font-semibold text-neutral-500">— {block.props.author}</p>
           )}
           {block.props.href?.trim() && (
-            <p className="mt-2 pl-5 text-[10px] text-[#4a90c4]">🔗 Blocco cliccabile → {block.props.href.trim()}</p>
+            <p className="mt-2 pl-5 text-[10px] text-[#4a90c4]">Blocco cliccabile → {block.props.href.trim()}</p>
           )}
         </div>
       );
@@ -234,7 +234,7 @@ export function BlockPreview({ block, onUpdate }: BlockPreviewProps) {
             <div className="text-3xl mb-2">🎠</div>
             <h4 className="font-bold text-sm mb-1">Carosello Hero</h4>
             <div className="inline-block bg-white/20 px-3 py-1 rounded-full text-[11px] font-medium mb-2">
-              {mode === "automatic" ? "🤖 Modalità Automatica" : "✋ Modalità Manuale"}
+              {mode === "automatic" ? "Modalità Automatica" : "✋ Modalità Manuale"}
             </div>
             {block.props.showApertura !== false && (
               <p className="text-white/60 text-[10px]">+ Slide di apertura</p>
@@ -328,7 +328,7 @@ export function BlockPreview({ block, onUpdate }: BlockPreviewProps) {
               </div>
             )}
             {block.props.channelUrl && (
-              <p className="text-[10px] text-red-400 mt-2">📺 {block.props.channelLabel || "Canale YouTube"}</p>
+              <p className="text-[10px] text-red-400 mt-2">{block.props.channelLabel || "Canale YouTube"}</p>
             )}
           </div>
         </div>

@@ -354,7 +354,7 @@ function Toolbar({
                 ✕ Elimina riga
               </button>
               <button type="button" onClick={() => { editor.chain().focus().deleteTable().run(); setShowTableMenu(false); }} className="text-left text-xs px-2 py-1.5 rounded hover:bg-neutral-100 text-red-600 transition-colors" disabled={!editor.can().deleteTable()}>
-                🗑️ Elimina tabella
+                Elimina tabella
               </button>
               <hr className="border-neutral-100 my-1" />
               <button type="button" onClick={() => { editor.chain().focus().mergeCells().run(); setShowTableMenu(false); }} className="text-left text-xs px-2 py-1.5 rounded hover:bg-neutral-100 transition-colors" disabled={!editor.can().mergeCells()}>

@@ -516,7 +516,7 @@ function Row({ row }: { row: NormalizedRow }) {
           }`}>
             <div className="flex items-center justify-between gap-2 mb-1">
               <span className="text-[10px] uppercase tracking-wide font-semibold text-neutral-600 inline-flex items-center gap-1">
-                💬 Notifica di risposta
+                Notifica di risposta
               </span>
               <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-neutral-700">
                 <AckTicks ack={effectiveAck} />

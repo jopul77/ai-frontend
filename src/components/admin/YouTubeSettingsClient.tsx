@@ -291,7 +291,7 @@ export default function YouTubeSettingsClient({
                 Invio in corso…
               </>
             ) : (
-              <>📡 Pinga tutti gli URL ora</>
+              <>Pinga tutti gli URL ora</>
             )}
           </button>
           <span className="text-[11px] text-neutral-500">
@@ -553,7 +553,7 @@ sitemap-cron:
                   {/* Opzione 1: cron-job.org */}
                   <details className="rounded-lg border border-neutral-200 bg-neutral-50 p-3 text-xs" open>
                     <summary className="cursor-pointer font-semibold text-neutral-700">
-                      🌐 Opzione 1 — cron-job.org (gratis, no server)
+                      Opzione 1 — cron-job.org (gratis, no server)
                     </summary>
                     <ol className="list-decimal list-inside mt-2 space-y-1 text-neutral-600">
                       <li>Vai su <a href="https://cron-job.org" target="_blank" rel="noopener noreferrer" className="text-[#4a90c4] hover:underline">cron-job.org</a> → registrati gratis</li>
@@ -583,7 +583,7 @@ sitemap-cron:
                   {/* Opzione 2: crontab Linux */}
                   <details className="rounded-lg border border-neutral-200 bg-neutral-50 p-3 text-xs">
                     <summary className="cursor-pointer font-semibold text-neutral-700">
-                      🖥 Opzione 2 — crontab su server Linux/Mac
+                      Opzione 2 — crontab su server Linux/Mac
                     </summary>
                     <p className="mt-2 text-neutral-600">
                       Esegui <code className="font-mono">crontab -e</code> e aggiungi questa riga:
@@ -603,7 +603,7 @@ sitemap-cron:
                   {/* Opzione 3: docker-compose sidecar */}
                   <details className="rounded-lg border border-neutral-200 bg-neutral-50 p-3 text-xs">
                     <summary className="cursor-pointer font-semibold text-neutral-700">
-                      🐳 Opzione 3 — docker-compose sidecar (self-hosted)
+                      Opzione 3 — docker-compose sidecar (self-hosted)
                     </summary>
                     <p className="mt-2 text-neutral-600">
                       Aggiungi al tuo <code className="font-mono">docker-compose.yml</code> un service Alpine con cron:

@@ -244,7 +244,7 @@ export default function AdminAutoriPage() {
       )}
 
       <div className="mt-6 text-xs text-neutral-500 leading-relaxed bg-neutral-50 rounded-lg p-4">
-        <p className="font-semibold mb-2">💡 Note operative</p>
+        <p className="font-semibold mb-2">Note operative</p>
         <ul className="list-disc pl-5 space-y-1">
           <li>
             <strong>Argomenti</strong>: se lasci vuoto, il backend AI genera

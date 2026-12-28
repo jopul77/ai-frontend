@@ -293,7 +293,7 @@ export function PageEditor({ slug }: { slug?: string }) {
                   : "text-neutral-500 hover:text-neutral-700"
               }`}
             >
-              👁 Anteprima
+              Anteprima
             </button>
           </div>
           {isBlockContent(form.content) && (

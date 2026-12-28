@@ -302,7 +302,7 @@ function BlockRow({
             className={`text-xs px-2 py-1 rounded ${block.enabled ? "bg-neutral-100 text-neutral-600" : "bg-green-100 text-green-700"}`}
             title={block.enabled ? "Disabilita" : "Abilita"}
           >
-            {block.enabled ? "👁 On" : "🚫 Off"}
+            {block.enabled ? "On" : "Off"}
           </button>
           <button
             type="button"
@@ -350,11 +350,11 @@ function BlockRow({
               onChange={(e) => setLayout(e.target.value)}
               className="rounded border border-neutral-200 px-2 py-1 text-sm flex-1"
             >
-              <option value="grid">🔲 Grid</option>
-              <option value="carousel">🎠 Carosello</option>
-              {block.type !== "QUOTE_GALLERY" && <option value="strip">📏 Strip</option>}
-              {block.type === "AUDIO_GALLERY" && <option value="list">📋 Lista</option>}
-              {block.type === "QUOTE_GALLERY" && <option value="single">📌 Singola</option>}
+              <option value="grid">Grid</option>
+              <option value="carousel">Carosello</option>
+              {block.type !== "QUOTE_GALLERY" && <option value="strip">Strip</option>}
+              {block.type === "AUDIO_GALLERY" && <option value="list">Lista</option>}
+              {block.type === "QUOTE_GALLERY" && <option value="single">Singola</option>}
             </select>
             {layout === "grid" && (
               <select
@@ -520,7 +520,7 @@ function ItemRow({
         ) : (
           <>
             <div className="font-mono text-[11px] text-neutral-700 truncate" title={mediaUrl ?? ""}>
-              {item.media ? `📎 ${item.media.filename}` : mediaUrl || "—"}
+              {item.media ? `${item.media.filename}` : mediaUrl || "—"}
             </div>
             {item.caption && <div className="text-neutral-500 truncate">{item.caption}</div>}
           </>
@@ -696,7 +696,7 @@ function AddItemForm({
       />
       <div className="flex gap-1.5">
         <label className="px-2.5 py-1 rounded border border-dashed border-neutral-300 text-xs text-neutral-500 hover:border-[#4a90c4] hover:text-[#4a90c4] cursor-pointer whitespace-nowrap">
-          {uploading ? `Caricamento ${progress!.done}/${progress!.total}…` : "📤 Upload (multipli)"}
+          {uploading ? `Caricamento ${progress!.done}/${progress!.total}…` : "Upload (multipli)"}
           <input type="file" className="hidden" accept={accept} multiple onChange={handleUploadInput} disabled={uploading} />
         </label>
         <input
@@ -714,7 +714,7 @@ function AddItemForm({
         >{busy ? "…" : "+"}</button>
       </div>
       <div className={`text-center text-[10px] py-1 ${dragOver ? "text-[#4a90c4] font-semibold" : "text-neutral-400"}`}>
-        {dragOver ? "✨ Rilascia per caricare tutto" : `💡 ${dropLabel}`}
+        {dragOver ? "✨ Rilascia per caricare tutto" : `${dropLabel}`}
       </div>
     </div>
   );

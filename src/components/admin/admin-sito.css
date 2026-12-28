@@ -1,0 +1,50 @@
+/* Area riservata dei siti diversi da quello storico: stessa mano del sito pubblico.
+   Tutte le regole stanno sotto .admin-sito, quindi il sito storico non cambia. */
+.admin-sito {--cob:#1F3F7F;--navy:#0F2247;--soft:#E6ECF5;--sky:#A9BFE3;--mut:#44546F;--bg:#F5F7FB;--line:#C3CFE2;
+  font-family:var(--font-tema-testo),Poppins,system-ui,sans-serif;color:var(--navy);background:var(--bg)}
+.admin-sito main {background:var(--bg)}
+.admin-sito aside {background:var(--cob)}
+.admin-sito header {box-shadow:none;border-bottom:1px solid var(--line)}
+
+/* Angoli vivi e niente ombre, come nel prototipo. Restano tondi solo i segnali di attesa. */
+.admin-sito [class*="rounded"]:not(.animate-spin) {border-radius:2px}
+.admin-sito .shadow-sm, .admin-sito .shadow, .admin-sito .shadow-md, .admin-sito .hover\:shadow-md:hover {box-shadow:none}
+.admin-sito .hover\:shadow-md:hover {border-color:var(--cob)}
+.admin-sito .border-neutral-200, .admin-sito .border-neutral-300 {border-color:var(--line)}
+
+/* Un solo blu al posto dei colori ereditati. */
+.admin-sito .text-\[\#1a3a5c\], .admin-sito .text-\[\#4a90c4\], .admin-sito .hover\:text-\[\#1a3a5c\]:hover, .admin-sito .hover\:text-\[\#4a90c4\]:hover {color:var(--cob)}
+.admin-sito .bg-\[\#1a3a5c\], .admin-sito .bg-\[\#4a90c4\], .admin-sito .bg-\[\#0f2235\] {background-color:var(--cob)}
+.admin-sito .hover\:bg-\[\#2a5a8c\]:hover, .admin-sito .hover\:bg-\[\#16314e\]:hover, .admin-sito .hover\:bg-\[\#1a3a5c\]:hover, .admin-sito .hover\:bg-\[\#4a90c4\]:hover {background-color:var(--navy)}
+.admin-sito .border-\[\#1a3a5c\], .admin-sito .border-\[\#4a90c4\], .admin-sito .hover\:border-\[\#4a90c4\]:hover, .admin-sito .focus\:border-\[\#4a90c4\]:focus {border-color:var(--cob)}
+.admin-sito .focus\:ring-\[\#4a90c4\]:focus, .admin-sito .ring-\[\#4a90c4\] {--tw-ring-color:var(--cob)}
+.admin-sito .accent-\[\#1a3a5c\] {accent-color:var(--cob)}
+
+/* Niente arcobaleno: i pulsanti e i riquadri colorati usano il blu del sito. */
+.admin-sito .bg-blue-500, .admin-sito .bg-blue-600, .admin-sito .bg-emerald-500, .admin-sito .bg-emerald-600, .admin-sito .bg-violet-500,
+.admin-sito .bg-violet-600, .admin-sito .bg-cyan-500, .admin-sito .bg-indigo-600, .admin-sito .bg-purple-600, .admin-sito .bg-orange-500, .admin-sito .bg-orange-600 {background-color:var(--cob)}
+.admin-sito .hover\:bg-blue-700:hover, .admin-sito .hover\:bg-emerald-700:hover, .admin-sito .hover\:bg-violet-700:hover,
+.admin-sito .hover\:bg-indigo-700:hover, .admin-sito .hover\:bg-purple-700:hover, .admin-sito .hover\:bg-orange-700:hover {background-color:var(--navy)}
+.admin-sito .bg-purple-50, .admin-sito .bg-purple-100, .admin-sito .bg-violet-50, .admin-sito .bg-violet-100, .admin-sito .bg-indigo-50,
+.admin-sito .bg-indigo-100, .admin-sito .bg-blue-50, .admin-sito .bg-blue-100, .admin-sito .bg-sky-50, .admin-sito .hover\:bg-purple-100:hover, .admin-sito .hover\:bg-blue-100:hover {background-color:var(--soft)}
+.admin-sito .text-purple-600, .admin-sito .text-purple-700, .admin-sito .text-purple-800, .admin-sito .text-violet-700, .admin-sito .text-indigo-700,
+.admin-sito .text-blue-600, .admin-sito .text-blue-700, .admin-sito .text-blue-800, .admin-sito .text-sky-900 {color:var(--cob)}
+.admin-sito .border-purple-200, .admin-sito .border-purple-300, .admin-sito .border-violet-200, .admin-sito .border-indigo-200,
+.admin-sito .border-blue-200, .admin-sito .border-sky-200 {border-color:var(--line)}
+
+/* Avvisi: fondo bianco e filo colorato a sinistra, invece dei riquadri pastello. */
+.admin-sito .bg-amber-50, .admin-sito .bg-green-50, .admin-sito .bg-red-50, .admin-sito .bg-emerald-50 {background-color:#fff;border-left-width:4px}
+.admin-sito .bg-amber-50 {border-color:#B45309;color:#7A3D00}
+.admin-sito .bg-green-50, .admin-sito .bg-emerald-50 {border-color:#15803D;color:#14532D}
+.admin-sito .bg-red-50 {border-color:#B91C1C;color:#7F1D1D}
+
+/* Testi: grigi leggibili e titoli compatti. */
+.admin-sito .text-neutral-400 {color:#5B6B85}
+.admin-sito .text-neutral-500 {color:var(--mut)}
+.admin-sito h1, .admin-sito h2, .admin-sito h3 {letter-spacing:-.005em}
+.admin-sito main h2 {font-weight:700;color:var(--cob)}
+.admin-sito .menu-gruppo {margin:18px 12px 6px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sky)}
+.admin-sito aside nav a {border-radius:0;border-left:3px solid transparent}
+.admin-sito aside nav a.bg-white\/15 {background:transparent;border-left-color:#fff;color:#fff;font-weight:700}
+.admin-sito :focus-visible {outline:3px solid var(--cob);outline-offset:2px}
+.admin-sito aside :focus-visible {outline-color:#fff}

@@ -240,7 +240,7 @@ function AiScorePanel({ feedbackList, latestSummary, aiProvider }: { feedbackLis
 
   return (
     <div className="bg-gradient-to-br from-purple-50 to-blue-50 border border-purple-200 rounded-xl p-4 space-y-3">
-      <h4 className="text-sm font-bold text-purple-800 flex items-center gap-2">🤖 Performance AI <AiProviderBadge provider={aiProvider} /></h4>
+      <h4 className="text-sm font-bold text-purple-800 flex items-center gap-2">Performance AI <AiProviderBadge provider={aiProvider} /></h4>
 
       {/* Scores row */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -283,7 +283,7 @@ function AiScorePanel({ feedbackList, latestSummary, aiProvider }: { feedbackLis
       {/* Semantic similarity bars */}
       {(latestAiSim != null || latestExSim != null || details?.vectorSimilarity != null || details?.extractSimilarity != null) && (
         <div className="bg-white rounded-lg p-3 space-y-2">
-          <div className="text-xs font-semibold text-purple-700 mb-1">📊 Similarità Semantica</div>
+          <div className="text-xs font-semibold text-purple-700 mb-1">Similarità Semantica</div>
           {(() => {
             const aiSim = latestAiSim ?? details?.vectorSimilarity;
             const exSim = latestExSim ?? details?.extractSimilarity;
@@ -292,7 +292,7 @@ function AiScorePanel({ feedbackList, latestSummary, aiProvider }: { feedbackLis
                 {aiSim != null && (
                   <div>
                     <div className="flex justify-between text-[10px] text-neutral-600 mb-0.5">
-                      <span>🤖 AI vs Pubblicato</span>
+                      <span>AI vs Pubblicato</span>
                       <span className="font-semibold">{(aiSim * 100).toFixed(1)}%</span>
                     </div>
                     <div className="h-2 bg-neutral-100 rounded-full overflow-hidden">
@@ -303,7 +303,7 @@ function AiScorePanel({ feedbackList, latestSummary, aiProvider }: { feedbackLis
                 {exSim != null && (
                   <div>
                     <div className="flex justify-between text-[10px] text-neutral-600 mb-0.5">
-                      <span>📰 Estratto vs Pubblicato</span>
+                      <span>Estratto vs Pubblicato</span>
                       <span className="font-semibold">{(exSim * 100).toFixed(1)}%</span>
                     </div>
                     <div className="h-2 bg-neutral-100 rounded-full overflow-hidden">
@@ -322,7 +322,7 @@ function AiScorePanel({ feedbackList, latestSummary, aiProvider }: { feedbackLis
           {details?.title_similarity != null && (
             <div>
               <div className="flex justify-between text-[10px] text-neutral-600 mb-0.5">
-                <span>📝 Titolo (Jaccard)</span>
+                <span>Titolo (Jaccard)</span>
                 <span className="font-semibold">{(details.title_similarity * 100).toFixed(0)}%</span>
               </div>
               <div className="h-1.5 bg-neutral-100 rounded-full overflow-hidden">
@@ -333,7 +333,7 @@ function AiScorePanel({ feedbackList, latestSummary, aiProvider }: { feedbackLis
           {details?.content_jaccard != null && (
             <div>
               <div className="flex justify-between text-[10px] text-neutral-600 mb-0.5">
-                <span>📄 Contenuto (Jaccard fallback)</span>
+                <span>Contenuto (Jaccard fallback)</span>
                 <span className="font-semibold">{(details.content_jaccard * 100).toFixed(0)}%</span>
               </div>
               <div className="h-1.5 bg-neutral-100 rounded-full overflow-hidden">
@@ -371,7 +371,7 @@ function ContentSourceSwitcher({
   return (
     <div className="bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-200 rounded-xl p-4 space-y-3">
       <h4 className="text-sm font-bold text-indigo-800 flex items-center gap-2">
-        📝 Sorgenti Contenuto
+        Sorgenti Contenuto
         <span className="text-[10px] font-normal text-indigo-500">Scegli la base, poi modifica liberamente</span>
       </h4>
       <div className="grid gap-3">
@@ -479,8 +479,8 @@ function InlineFeedbackPanel({
                     (details.descriptionSource === "AI_SUGGESTION" || details.descriptionSource === "AI") ? "bg-purple-100 text-purple-700" :
                     (details.descriptionSource === "TEXT_EXTRACT" || details.descriptionSource === "EXTRACT") ? "bg-amber-100 text-amber-700" : "bg-blue-100 text-blue-700"
                   }`}>{
-                    (details.descriptionSource === "AI_SUGGESTION" || details.descriptionSource === "AI") ? "🤖 AI" :
-                    (details.descriptionSource === "TEXT_EXTRACT" || details.descriptionSource === "EXTRACT") ? "📰 Estratto" : details.descriptionSource
+                    (details.descriptionSource === "AI_SUGGESTION" || details.descriptionSource === "AI") ? "AI" :
+                    (details.descriptionSource === "TEXT_EXTRACT" || details.descriptionSource === "EXTRACT") ? "Estratto" : details.descriptionSource
                   }</span>
                 )}
               </div>
@@ -721,20 +721,20 @@ function MediaAttachmentsPanel({
   return (
     <div className="bg-neutral-50 border border-neutral-200 rounded-xl p-4 space-y-3">
       <h4 className="text-sm font-bold text-neutral-700 flex items-center gap-2">
-        📎 Media Allegati
+        Media Allegati
       </h4>
       <div className="grid sm:grid-cols-2 gap-3">
         {/* ── Immagine ───────────────────────────────────────────── */}
         <div className={`bg-white rounded-lg border p-3 flex flex-col ${displayedImage ? "border-neutral-200" : "border-dashed border-neutral-300"}`}>
           <div className="flex items-center justify-between mb-2 gap-2 flex-wrap">
-            <div className="text-[10px] uppercase font-semibold text-neutral-500">🖼 Immagine</div>
+            <div className="text-[10px] uppercase font-semibold text-neutral-500">Immagine</div>
             {displayedImage ? (
               (displayedIsScreenshot || isScreenshotMedia(displayedImage)) ? (
                 <span
                   className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 border border-amber-200"
                   title="Questa immagine è stata catturata automaticamente dal backend (servizio screenshot)"
                 >
-                  🤖 Screenshot auto
+                  Screenshot auto
                 </span>
               ) : (
                 <span
@@ -804,11 +804,11 @@ function MediaAttachmentsPanel({
                   (siamo nella sezione Immagine), quindi la nascondiamo per
                   liberare spazio. Da sm in su la teniamo per chiarezza. */}
               {busy === "screenshot" ? (
-                "⏳ Generazione…"
+                "Generazione…"
               ) : data.screenshot ? (
-                <>🔄 Rigenera<span className="hidden sm:inline"> screenshot</span></>
+                <>Rigenera<span className="hidden sm:inline"> screenshot</span></>
               ) : (
-                <>📸 Genera<span className="hidden sm:inline"> screenshot</span></>
+                <>Genera<span className="hidden sm:inline"> screenshot</span></>
               )}
             </button>
             {/* Pulizia file di supporto: cancella lo screenshot corrente
@@ -824,9 +824,9 @@ function MediaAttachmentsPanel({
                 className="text-[11px] font-semibold bg-neutral-100 text-neutral-700 border border-neutral-300 px-3 py-1.5 rounded-lg hover:bg-neutral-200 disabled:opacity-40 transition-colors"
               >
                 {busy === "cleanup" ? (
-                  "⏳ Pulizia…"
+                  "Pulizia…"
                 ) : (
-                  <>🧹 Pulisci<span className="hidden sm:inline"> screenshot+HTML</span></>
+                  <>Pulisci<span className="hidden sm:inline"> screenshot+HTML</span></>
                 )}
               </button>
             )}
@@ -837,7 +837,7 @@ function MediaAttachmentsPanel({
               title="Carica un'immagine custom che sostituisce lo screenshot come hero dell'approfondimento"
               className="text-[11px] font-semibold bg-indigo-600 text-white px-3 py-1.5 rounded-lg hover:bg-indigo-700 disabled:opacity-40 transition-colors"
             >
-              {busy === "image-upload" ? "⏳ Caricamento…" : data.immagine ? "⤒ Sostituisci immagine" : "⤒ Carica immagine"}
+              {busy === "image-upload" ? "Caricamento…" : data.immagine ? "⤒ Sostituisci immagine" : "⤒ Carica immagine"}
             </button>
             {/* Il bottone "Rimuovi" agisce solo sull'immagine manuale: lo
                 screenshot auto NON viene mai cancellato dall'UI (resta come
@@ -889,7 +889,7 @@ function MediaAttachmentsPanel({
         {/* ── PDF allegato ───────────────────────────────────────── */}
         <div className={`bg-white rounded-lg border p-3 flex flex-col ${data.pdfAllegato ? "border-neutral-200" : "border-dashed border-neutral-300"}`}>
           <div className="flex items-center justify-between mb-2 gap-2 flex-wrap">
-            <div className="text-[10px] uppercase font-semibold text-neutral-500">📄 PDF Allegato</div>
+            <div className="text-[10px] uppercase font-semibold text-neutral-500">PDF Allegato</div>
             {!data.pdfAllegato && (
               <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-neutral-200 text-neutral-600">
                 Nessuno
@@ -905,7 +905,7 @@ function MediaAttachmentsPanel({
                 rel="noopener noreferrer"
                 className="text-sm text-[#4a90c4] hover:underline font-medium flex items-center gap-1 break-all"
               >
-                📥 {data.pdfAllegato.filename}
+                {data.pdfAllegato.filename}
               </a>
               <div className="text-[10px] text-neutral-400 mt-1">
                 {(data.pdfAllegato.byteSize / 1024).toFixed(0)} KB
@@ -926,7 +926,7 @@ function MediaAttachmentsPanel({
               disabled={anyBusy}
               className="text-[11px] font-semibold bg-indigo-600 text-white px-3 py-1.5 rounded-lg hover:bg-indigo-700 disabled:opacity-40 transition-colors"
             >
-              {busy === "pdf-upload" ? "⏳ Caricamento…" : data.pdfAllegato ? "⤒ Sostituisci PDF" : "⤒ Carica PDF"}
+              {busy === "pdf-upload" ? "Caricamento…" : data.pdfAllegato ? "⤒ Sostituisci PDF" : "⤒ Carica PDF"}
             </button>
             {data.pdfAllegato && (
               <button
@@ -1229,7 +1229,7 @@ function dataDaIa(grezza: string | null | undefined): string {
           <div className="flex items-center gap-3 flex-wrap">
             <span className={`text-sm font-semibold ${currentBadge.text}`}>Stato: {currentBadge.label}</span>
             {hasAiData && (
-              <span className="text-[10px] bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full font-semibold">🤖 Proposta AI</span>
+              <span className="text-[10px] bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full font-semibold">Proposta AI</span>
             )}
             <AiProviderBadge provider={originalData?.aiProvider} />
             {originalData?.descriptionSource && originalData.descriptionSource !== "MANUAL" && (() => {
@@ -1261,7 +1261,7 @@ function dataDaIa(grezza: string | null | undefined): string {
                   title={`Confidence estrazione: ${originalData.extractionConfidenceScore}/100 (${tier})`}
                   className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${color}`}
                 >
-                  📊 {originalData.extractionConfidenceScore}
+                  {originalData.extractionConfidenceScore}
                 </span>
               );
             })()}
@@ -1278,7 +1278,7 @@ function dataDaIa(grezza: string | null | undefined): string {
                 title="Salva le modifiche correnti come esempio di training per l'AI"
                 className="bg-purple-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-purple-700 disabled:opacity-50 transition-colors"
               >
-                🎓 Certifica correzione
+                Certifica correzione
               </button>
             )}
             {form.status === "PROPOSED" && (
@@ -1327,7 +1327,7 @@ function dataDaIa(grezza: string | null | undefined): string {
       )}
       {aiSuggestion?.titolo && !stessoTesto(aiSuggestion.titolo, form.titolo) && (
         <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 flex items-center justify-between gap-3">
-          <div className="text-xs min-w-0"><span className="font-semibold text-purple-700">🤖 Titolo AI:</span> <span className="text-purple-600 break-words">{aiSuggestion.titolo}</span></div>
+          <div className="text-xs min-w-0"><span className="font-semibold text-purple-700">Titolo AI:</span> <span className="text-purple-600 break-words">{aiSuggestion.titolo}</span></div>
           <button type="button" onClick={() => usa("titolo", aiSuggestion.titolo!.trim())} className="shrink-0 text-[11px] bg-purple-600 text-white px-2.5 py-1 rounded font-semibold hover:bg-purple-700">Usa</button>
         </div>
       )}
@@ -1351,7 +1351,7 @@ function dataDaIa(grezza: string | null | undefined): string {
           {sito.storico && form.descriptionSource !== "MANUAL" && (
             <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${
               form.descriptionSource === "AI_SUGGESTION" ? "bg-purple-100 text-purple-700" : "bg-amber-100 text-amber-700"
-            }`}>Sorgente: {form.descriptionSource === "AI_SUGGESTION" ? "🤖 AI" : "📰 Estratto"}</span>
+            }`}>Sorgente: {form.descriptionSource === "AI_SUGGESTION" ? "AI" : "Estratto"}</span>
           )}
           {/* Pulsante rigenera contenuto (C9): rifa la pipeline AI sul solo
               campo contenuto. Visibile solo su approfondimenti esistenti con
@@ -1364,7 +1364,7 @@ function dataDaIa(grezza: string | null | undefined): string {
               title="Rigenera il contenuto (≤ 600 char con citazione verbatim verificata) dalla URL esterna. Non tocca titolo/autori/data."
               className="text-[11px] bg-purple-600 text-white px-2.5 py-1 rounded-md font-semibold hover:bg-purple-700 disabled:opacity-50 transition-colors"
             >
-              {regeneratingContenuto ? "⏳ Rigenerazione…" : "🔁 Rigenera contenuto"}
+              {regeneratingContenuto ? "Rigenerazione…" : "Rigenera contenuto"}
             </button>
           )}
           <div className="flex bg-neutral-100 rounded-lg p-0.5 ml-auto">
@@ -1375,7 +1375,7 @@ function dataDaIa(grezza: string | null | undefined): string {
             <button type="button" onClick={() => setContentTab("preview")}
               className={`px-3 py-1 rounded-md text-[11px] font-semibold transition-colors ${
                 contentTab === "preview" ? "bg-white text-[#1a3a5c] shadow-sm" : "text-neutral-500 hover:text-neutral-700"
-              }`}>👁 Anteprima</button>
+              }`}>Anteprima</button>
           </div>
         </div>
         {contentTab === "edit" ? (
@@ -1399,19 +1399,19 @@ function dataDaIa(grezza: string | null | undefined): string {
         <div className="space-y-2">
           {dataIa && dataIa !== form.data.slice(0, 10) && (
             <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 flex items-center justify-between gap-3">
-              <div className="text-xs min-w-0"><span className="font-semibold text-purple-700">🤖 Data AI:</span> <span className="text-purple-600">{new Date(`${dataIa}T12:00:00`).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" })}</span></div>
+              <div className="text-xs min-w-0"><span className="font-semibold text-purple-700">Data AI:</span> <span className="text-purple-600">{new Date(`${dataIa}T12:00:00`).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" })}</span></div>
               <button type="button" onClick={() => usa("data", dataIa)} className="shrink-0 text-[11px] bg-purple-600 text-white px-2.5 py-1 rounded font-semibold hover:bg-purple-700">Usa</button>
             </div>
           )}
           {aiSuggestion?.autori && aiSuggestion.autori.length > 0 && !stessoTesto(aiSuggestion.autori.join(", "), form.autori) && (
             <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 flex items-center justify-between gap-3">
-              <div className="text-xs min-w-0"><span className="font-semibold text-purple-700">🤖 Autori AI:</span> <span className="text-purple-600 break-words">{aiSuggestion.autori.join(", ")}</span></div>
+              <div className="text-xs min-w-0"><span className="font-semibold text-purple-700">Autori AI:</span> <span className="text-purple-600 break-words">{aiSuggestion.autori.join(", ")}</span></div>
               <button type="button" onClick={() => usa("autori", aiSuggestion.autori!.join(", "))} className="shrink-0 text-[11px] bg-purple-600 text-white px-2.5 py-1 rounded font-semibold hover:bg-purple-700">Usa</button>
             </div>
           )}
           {aiSuggestion?.fonte && !stessoTesto(aiSuggestion.fonte, form.fonte) && (
             <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 flex items-center justify-between gap-3">
-              <div className="text-xs min-w-0"><span className="font-semibold text-purple-700">🤖 Fonte AI:</span> <span className="text-purple-600 break-words">{aiSuggestion.fonte}</span></div>
+              <div className="text-xs min-w-0"><span className="font-semibold text-purple-700">Fonte AI:</span> <span className="text-purple-600 break-words">{aiSuggestion.fonte}</span></div>
               <button type="button" onClick={() => usa("fonte", aiSuggestion.fonte!.trim())} className="shrink-0 text-[11px] bg-purple-600 text-white px-2.5 py-1 rounded font-semibold hover:bg-purple-700">Usa</button>
             </div>
           )}
@@ -1626,7 +1626,7 @@ function dataDaIa(grezza: string | null | undefined): string {
         <div className="flex items-start justify-between gap-3 flex-wrap mb-2">
           <div>
             <h4 className="text-sm font-bold text-neutral-700 flex items-center gap-2">
-              🖼 Immagine nella pagina di dettaglio
+              Immagine nella pagina di dettaglio
             </h4>
             <p className="text-[11px] text-neutral-500 leading-snug mt-0.5">
               Per default l&apos;immagine NON viene mostrata nella pagina di dettaglio

@@ -178,10 +178,10 @@ export function SocialPublishButtons({
       {!compact && (fbAlready || igAlready || fbDate || igDate) && (
         <div className="basis-full text-[10px] text-neutral-500 leading-tight mt-0.5 flex flex-wrap gap-x-3">
           <span>
-            📘 {fbAlready ? `✓ ${fbDate ?? ""}` : "— mai pubblicato"}
+            {fbAlready ? `✓ ${fbDate ?? ""}` : "— mai pubblicato"}
           </span>
           <span>
-            📷 {igAlready ? `✓ ${igDate ?? ""}` : "— mai pubblicato"}
+            {igAlready ? `✓ ${igDate ?? ""}` : "— mai pubblicato"}
           </span>
         </div>
       )}

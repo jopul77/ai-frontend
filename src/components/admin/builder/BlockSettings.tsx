@@ -329,7 +329,7 @@ function MediaMultiAdder({
         >+</button>
       </div>
       <div className={`text-[10px] text-center py-1 ${dragOver ? "text-[#4a90c4] font-semibold" : "text-neutral-400"}`}>
-        {dragOver ? "Rilascia per caricare" : `💡 ${dropLabel}`}
+        {dragOver ? "Rilascia per caricare" : `${dropLabel}`}
       </div>
       <input ref={inputRef} type="file" className="hidden" accept={accept} multiple onChange={handleUpload} />
     </div>
@@ -869,7 +869,7 @@ export function BlockSettingsPanel({ block, onChange }: BlockSettingsPanelProps)
               className="w-full rounded border border-neutral-200 px-2.5 py-1.5 text-sm"
             >
               <option value="full">☁️ Full — tag cloud classico</option>
-              <option value="compact">📜 Compatta — card con scroll lento</option>
+              <option value="compact">Compatta — card con scroll lento</option>
             </select>
             <p className="text-[10px] text-neutral-500 mt-1">
               La variante compatta mostra i relatori in una card con scorrimento verticale automatico (pausa al passaggio del mouse).
@@ -879,7 +879,7 @@ export function BlockSettingsPanel({ block, onChange }: BlockSettingsPanelProps)
           {(block.props.variant ?? "full") === "compact" && (
             <div className="border border-sky-200 bg-sky-50/50 rounded-lg p-3 space-y-2">
               <span className="text-[10px] font-bold text-sky-700 uppercase tracking-wider block">
-                📜 Opzioni compatta
+                Opzioni compatta
               </span>
               <Field label="Altezza massima (CSS, es. 20rem)">
                 <Input
@@ -1019,7 +1019,7 @@ function HeroCarouselSettings({ block, onChange }: { block: HeroCarouselBlockDat
           onChange={(e) => updateProp("mode", e.target.value as "automatic" | "manual")}
           className="w-full rounded border border-neutral-200 px-2.5 py-1.5 text-sm"
         >
-          <option value="automatic">🤖 Automatico</option>
+          <option value="automatic">Automatico</option>
           <option value="manual">✋ Manuale</option>
         </select>
       </Field>
@@ -1030,8 +1030,8 @@ function HeroCarouselSettings({ block, onChange }: { block: HeroCarouselBlockDat
           onChange={(e) => updateProp("variant", e.target.value as "full" | "compact")}
           className="w-full rounded border border-neutral-200 px-2.5 py-1.5 text-sm"
         >
-          <option value="full">🖼️ Full — altezza piena (default)</option>
-          <option value="compact">📐 Compatta — più discreta</option>
+          <option value="full">Full — altezza piena (default)</option>
+          <option value="compact">Compatta — più discreta</option>
         </select>
         <p className="text-[10px] text-neutral-500 mt-1">
           La variante compatta riduce altezza e tipografia: utile su homepage dense o quando il carosello è secondario.
@@ -1046,7 +1046,7 @@ function HeroCarouselSettings({ block, onChange }: { block: HeroCarouselBlockDat
 
       <div className="border border-amber-200 bg-amber-50/50 rounded-lg p-3 space-y-2">
         <span className="text-[10px] font-bold text-amber-700 uppercase tracking-wider block">
-          🎨 Layout slide evento
+          Layout slide evento
         </span>
         <Field label="Cosa mostrare accanto al titolo">
           <select
@@ -1054,10 +1054,10 @@ function HeroCarouselSettings({ block, onChange }: { block: HeroCarouselBlockDat
             onChange={(e) => updateProp("eventoLayout", e.target.value as "media-and-photo" | "media-only" | "photo-only" | "gallery-only")}
             className="w-full rounded border border-neutral-200 px-2.5 py-1.5 text-sm"
           >
-            <option value="media-and-photo">🎬 Video + Foto (media principale + thumb foto)</option>
+            <option value="media-and-photo">Video + Foto (media principale + thumb foto)</option>
             <option value="media-only">▶️ Solo video / media (nessuna foto)</option>
-            <option value="photo-only">🖼 Solo foto dell&apos;evento (nessun video)</option>
-            <option value="gallery-only">🗂 Solo galleria di foto (foto + gallery + volantino)</option>
+            <option value="photo-only">Solo foto dell&apos;evento (nessun video)</option>
+            <option value="gallery-only">Solo galleria di foto (foto + gallery + volantino)</option>
           </select>
         </Field>
         <p className="text-[10px] text-neutral-500">
@@ -1068,7 +1068,7 @@ function HeroCarouselSettings({ block, onChange }: { block: HeroCarouselBlockDat
       {(block.props.showApertura ?? true) && (
         <div className="border border-indigo-200 bg-indigo-50/50 rounded-lg p-3 space-y-2">
           <span className="text-[10px] font-bold text-indigo-600 uppercase tracking-wider block">
-            🎬 Personalizza Apertura
+            Personalizza Apertura
           </span>
           <Field label="Posizione nel carosello">
             <select
@@ -1076,12 +1076,12 @@ function HeroCarouselSettings({ block, onChange }: { block: HeroCarouselBlockDat
               onChange={(e) => updateProp("aperturaPosition", Number(e.target.value))}
               className="w-full rounded border border-neutral-200 px-2.5 py-1.5 text-sm"
             >
-              <option value={0}>🥇 Prima slide (in cima)</option>
+              <option value={0}>Prima slide (in cima)</option>
               <option value={1}>Dopo la 1ª slide</option>
               <option value={2}>Dopo la 2ª slide</option>
               <option value={3}>Dopo la 3ª slide</option>
               <option value={5}>Dopo la 5ª slide</option>
-              <option value={999}>🔚 Ultima slide (in coda)</option>
+              <option value={999}>Ultima slide (in coda)</option>
             </select>
           </Field>
           <Field label="Titolo (usa \\n per andare a capo)">
@@ -1121,7 +1121,7 @@ function HeroCarouselSettings({ block, onChange }: { block: HeroCarouselBlockDat
           {/* Media embed */}
           <div className="border-t border-indigo-200 pt-2 mt-2">
             <span className="text-[10px] font-bold text-purple-600 uppercase tracking-wider block mb-2">
-              📎 Media Integrato (opzionale)
+              Media Integrato (opzionale)
             </span>
             <Field label="Tipo media">
               <select
@@ -1142,12 +1142,12 @@ function HeroCarouselSettings({ block, onChange }: { block: HeroCarouselBlockDat
               >
                 <option value="">Nessun media</option>
                 <option value="video">▶️ Video (YouTube o URL diretto)</option>
-                <option value="pdf">📄 PDF / Documento</option>
-                <option value="slide">📊 Diapositive</option>
-                <option value="document">📎 Documento generico</option>
-                <option value="gallery">🖼 Galleria di foto</option>
-                <option value="quote">💬 Citazione</option>
-                <option value="podcast">🎙️ Podcast / Audio</option>
+                <option value="pdf">PDF / Documento</option>
+                <option value="slide">Diapositive</option>
+                <option value="document">Documento generico</option>
+                <option value="gallery">Galleria di foto</option>
+                <option value="quote">Citazione</option>
+                <option value="podcast">Podcast / Audio</option>
               </select>
             </Field>
             {block.props.aperturaMedia?.type && (() => {
@@ -1395,7 +1395,7 @@ function HeroCarouselSettings({ block, onChange }: { block: HeroCarouselBlockDat
                     : "bg-white text-neutral-600 border-neutral-200"
                 }`}
               >
-                📅 Eventi
+                Eventi
               </button>
               <button
                 type="button"
@@ -1406,7 +1406,7 @@ function HeroCarouselSettings({ block, onChange }: { block: HeroCarouselBlockDat
                     : "bg-white text-neutral-600 border-neutral-200"
                 }`}
               >
-                📄 Approfondimenti
+                Approfondimenti
               </button>
               <button
                 type="button"
@@ -1417,7 +1417,7 @@ function HeroCarouselSettings({ block, onChange }: { block: HeroCarouselBlockDat
                     : "bg-white text-neutral-600 border-neutral-200"
                 }`}
               >
-                📣 Segnalati
+                Segnalati
               </button>
             </div>
             <input
@@ -1608,10 +1608,10 @@ function SocialCtaSettings({ block, onChange }: { block: SocialCtaBlockData; onC
               onChange={(e) => updateLink(i, "type", e.target.value)}
               className="w-full rounded border border-neutral-200 px-2 py-1 text-xs mb-1.5"
             >
-              <option value="facebook">📘 Facebook</option>
-              <option value="youtube">📺 YouTube</option>
+              <option value="facebook">Facebook</option>
+              <option value="youtube">YouTube</option>
               <option value="email">✉️ Email</option>
-              <option value="link">🔗 Link generico</option>
+              <option value="link">Link generico</option>
             </select>
             <Input value={l.url} onChange={(val) => updateLink(i, "url", val)} placeholder="URL" />
             <div className="h-1.5" />
@@ -1668,9 +1668,9 @@ function MediaStripSettings({ block, onChange }: { block: MediaStripBlockData; o
           onChange={(e) => updateProp("layout", e.target.value as "strip" | "grid" | "carousel")}
           className="w-full rounded border border-neutral-200 px-2.5 py-1.5 text-sm"
         >
-          <option value="strip">📏 Strip (scroll orizzontale)</option>
-          <option value="grid">🔲 Grid (griglia)</option>
-          <option value="carousel">🎠 Carosello</option>
+          <option value="strip">Strip (scroll orizzontale)</option>
+          <option value="grid">Grid (griglia)</option>
+          <option value="carousel">Carosello</option>
         </select>
       </Field>
 
@@ -1704,10 +1704,10 @@ function MediaStripSettings({ block, onChange }: { block: MediaStripBlockData; o
                   onChange={(e) => updateItem(idx, { type: e.target.value as MediaStripItem["type"], url: "", images: [] })}
                   className="flex-1 rounded border border-neutral-200 px-2 py-1 text-xs bg-white"
                 >
-                  <option value="video">🎬 Video</option>
-                  <option value="photo">🖼 Foto</option>
-                  <option value="gallery">🗂 Gallery</option>
-                  <option value="audio">🎙️ Audio</option>
+                  <option value="video">Video</option>
+                  <option value="photo">Foto</option>
+                  <option value="gallery">Gallery</option>
+                  <option value="audio">Audio</option>
                 </select>
                 <div className="flex gap-0.5">
                   <button type="button" onClick={() => moveItem(idx, "up")} disabled={idx === 0}
@@ -1949,10 +1949,10 @@ function ImageGallerySettings({
         value={block.props.layout ?? "grid"}
         onChange={(v) => set("layout", v)}
         options={[
-          { value: "grid", label: "🔲 Griglia" },
-          { value: "carousel", label: "🎠 Carosello" },
-          { value: "strip", label: "📏 Strip orizzontale" },
-          { value: "slideshow", label: "🎞 Slideshow (autoplay)" },
+          { value: "grid", label: "Griglia" },
+          { value: "carousel", label: "Carosello" },
+          { value: "strip", label: "Strip orizzontale" },
+          { value: "slideshow", label: "Slideshow (autoplay)" },
         ]}
       />
       {(block.props.layout ?? "grid") === "grid" && (
@@ -2046,10 +2046,10 @@ function VideoGallerySettings({
         value={block.props.layout ?? "grid"}
         onChange={(v) => set("layout", v)}
         options={[
-          { value: "grid", label: "🔲 Griglia" },
-          { value: "carousel", label: "🎠 Carosello" },
-          { value: "strip", label: "📏 Strip orizzontale" },
-          { value: "slideshow", label: "🎞 Slideshow (autoplay)" },
+          { value: "grid", label: "Griglia" },
+          { value: "carousel", label: "Carosello" },
+          { value: "strip", label: "Strip orizzontale" },
+          { value: "slideshow", label: "Slideshow (autoplay)" },
         ]}
       />
       {(block.props.layout ?? "grid") === "grid" && (
@@ -2151,8 +2151,8 @@ function AudioGallerySettings({
           onChange={(e) => set("layout", e.target.value as "grid" | "list")}
           className="w-full rounded border border-neutral-200 px-2.5 py-1.5 text-sm"
         >
-          <option value="list">📋 Lista (uno sotto l&apos;altro)</option>
-          <option value="grid">🔲 Griglia</option>
+          <option value="list">Lista (uno sotto l&apos;altro)</option>
+          <option value="grid">Griglia</option>
         </select>
       </Field>
       {(block.props.layout ?? "list") === "grid" && (
@@ -2247,10 +2247,10 @@ function QuoteGallerySettings({
           onChange={(e) => set("layout", e.target.value as "grid" | "carousel" | "single" | "slideshow")}
           className="w-full rounded border border-neutral-200 px-2.5 py-1.5 text-sm"
         >
-          <option value="grid">🔲 Griglia</option>
-          <option value="carousel">🎠 Carosello</option>
-          <option value="single">📌 Singola (prima)</option>
-          <option value="slideshow">🎞 Slideshow (autoplay)</option>
+          <option value="grid">Griglia</option>
+          <option value="carousel">Carosello</option>
+          <option value="single">Singola (prima)</option>
+          <option value="slideshow">Slideshow (autoplay)</option>
         </select>
       </Field>
       {(block.props.layout ?? "grid") === "grid" && (

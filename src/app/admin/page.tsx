@@ -63,16 +63,16 @@ export default function AdminDashboard() {
 
   return (
     <div>
-      <h2 className="text-2xl font-bold text-[#1a3a5c] mb-6">Dashboard</h2>
+      <h2 className="text-2xl font-bold text-[#1a3a5c] mb-6">{storico ? "Dashboard" : "Inizio"}</h2>
 
       {/* Alert proposti */}
       {!loading && stats.proposti > 0 && (
         <Link href="/admin/approfondimenti?status=PROPOSED"
           className="flex items-center gap-3 bg-amber-50 border border-amber-200 rounded-xl px-5 py-4 mb-6 hover:bg-amber-100 transition-colors">
-          <span className="text-2xl">📋</span>
+          {storico && <span className="text-2xl">📋</span>}
           <div className="flex-1">
             <p className="text-sm font-semibold text-amber-800">
-              {stats.proposti} approfondiment{stats.proposti === 1 ? "o proposto" : "i proposti"} da revisionare
+              {storico ? `${stats.proposti} approfondiment${stats.proposti === 1 ? "o proposto" : "i proposti"} da revisionare` : `${stats.proposti} news da rivedere`}
             </p>
             <p className="text-xs text-amber-600 mt-0.5">Ricevuti via WhatsApp — clicca per revisionare</p>
           </div>
@@ -92,7 +92,7 @@ export default function AdminDashboard() {
               {loading ? "…" : c.count}
             </div>
             <h3 className="font-semibold text-neutral-800 text-sm">{c.label}</h3>
-            <p className="text-xs text-neutral-400 mt-0.5">Gestisci {c.label.toLowerCase()}</p>
+            {storico && <p className="text-xs text-neutral-400 mt-0.5">Gestisci {c.label.toLowerCase()}</p>}
           </Link>
         ))}
       </div>
@@ -101,9 +101,9 @@ export default function AdminDashboard() {
       {!loading && stats.feedbackMedia > 0 && (
         <div className="bg-white rounded-xl border border-neutral-200 p-5 mb-8">
           <div className="flex items-center gap-3">
-            <span className="text-2xl">🤖</span>
+            {storico && <span className="text-2xl">🤖</span>}
             <div>
-              <p className="text-sm font-semibold text-neutral-800">AI Feedback</p>
+              <p className="text-sm font-semibold text-neutral-800">{storico ? "AI Feedback" : "Giudizi sui testi proposti"}</p>
               <p className="text-xs text-neutral-500">
                 Valutazione media: <span className="text-amber-500 font-semibold">{stats.feedbackMedia.toFixed(1)} / 5 ★</span>
               </p>
@@ -147,7 +147,7 @@ export default function AdminDashboard() {
           </svg>
           {storico ? "Nuovo approfondimento" : "Nuova news"}
         </Link>
-        <Link
+        {storico && <Link
           href="/admin/posts/new"
           className="inline-flex items-center gap-2 bg-orange-600 text-white px-4 py-2.5 rounded-lg hover:bg-orange-700 transition-colors text-sm font-medium"
         >
@@ -155,7 +155,7 @@ export default function AdminDashboard() {
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
           </svg>
           Nuovo post
-        </Link>
+        </Link>}
       </div>
     </div>
   );
