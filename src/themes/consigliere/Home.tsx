@@ -209,7 +209,7 @@ export async function ConsigliereHome({ site }: Readonly<{ site: SiteProfile }>)
             </div>
             {fotoChiSono && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img className="foto" src={fotoChiSono} alt={`${nome}, ritratto`} loading="lazy" decoding="async" />
+              <img className="foto" src={fotoChiSono} alt={nome} loading="lazy" decoding="async" />
             )}
           </div>
         </section>

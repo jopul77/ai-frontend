@@ -539,7 +539,6 @@ html.tc-lock {background:#0F2140}
 
 /* Collegamenti nel testo: si riconoscono senza affidarsi al solo colore. */
 .tema-consigliere .story a, .tema-consigliere .link, .tema-consigliere .more a { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
-.tema-consigliere .link[target="_blank"]::after { content: " \2197"; font-weight: 400; }
 
 /* Le ancore non finiscono sotto il menu fisso. */
 .tema-consigliere [id] { scroll-margin-top: 84px; }
@@ -579,30 +578,20 @@ html.tc-lock {background:#0F2140}
   .tema-consigliere a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 11px; }
 }
 
-/* Ricerca e filtro sopra gli elenchi (attivita' e news), nel pannello e nelle pagine */
-.tema-consigliere .filtro .comandi { display: grid; gap: 12px; margin: 22px 0 6px; }
-.tema-consigliere .filtro label { color: var(--navy); font-size: 13px; letter-spacing: .08em; }
+/* Ricerca sopra gli elenchi. I filtri per tipo e "Tutte le..." usano le classi del prototipo
+   (.filters, .more): qui c'e' solo il campo, con lo stesso bordo sottile dei filtri. */
+.tema-consigliere .filtro .comandi { margin: 26px 0 0; }
+.tema-consigliere .filtro .filters { margin: 14px 0 6px; }
 .tema-consigliere .filtro input[type="search"] {
-  width: 100%; max-width: 34rem; min-height: 48px; padding: 12px 18px; font-size: 17px;
-  color: var(--ink); background: #fff; border: 2px solid var(--line); border-radius: 999px;
+  width: 100%; max-width: 30rem; padding: 11px 18px; font-size: 16px;
+  color: var(--ink); background: #fff; border: 1.5px solid var(--line); border-radius: 999px;
 }
-.tema-consigliere .filtro input[type="search"]::placeholder { color: #6b7a93; }
+.tema-consigliere .filtro input[type="search"]::placeholder { color: var(--mut); }
 .tema-consigliere .filtro input[type="search"]:focus { border-color: var(--cob); }
-.tema-consigliere .filtro .tipi { display: flex; flex-wrap: wrap; gap: 10px; }
-.tema-consigliere .filtro .tipi button {
-  min-height: 44px; padding: 9px 18px; border-radius: 999px; border: 2px solid var(--line); background: #fff;
-  color: var(--navy); font: 600 15px var(--font-tema-testo), Poppins, sans-serif; cursor: pointer;
-}
-.tema-consigliere .filtro .tipi button:hover { border-color: var(--cob); }
-.tema-consigliere .filtro .tipi button[aria-pressed="true"] { background: var(--cob); border-color: var(--cob); color: #fff; }
-.tema-consigliere .filtro .esito { min-height: 1.4em; margin: 6px 0 4px; font-size: 15px; color: var(--mut); }
+.tema-consigliere .filtro .esito { min-height: 1.3em; margin: 4px 0; font-size: 15px; color: var(--mut); }
 .tema-consigliere .filtro [hidden] { display: none !important; }
-.tema-consigliere .filtro .altre, .tema-consigliere .filtro .svuota {
-  min-height: 44px; padding: 10px 20px; border-radius: 999px; border: 2px solid var(--cob); background: #fff;
-  color: var(--cob); font: 600 16px var(--font-tema-testo), Poppins, sans-serif; cursor: pointer;
-}
-.tema-consigliere .filtro .altre { display: block; width: 100%; margin-top: 16px; }
-.tema-consigliere .filtro .altre:hover, .tema-consigliere .filtro .svuota:hover { background: var(--cob); color: #fff; }
+/* Etichetta letta dai lettori di schermo, non mostrata: il campo dice gia' a cosa serve. */
+.tema-consigliere .solo-lettori { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* relatori di un'attivita' */
 .tema-consigliere .relatori { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; max-width: 46rem; }
@@ -612,3 +601,6 @@ html.tc-lock {background:#0F2140}
 .tema-consigliere .relatori strong { font-size: 19px; color: var(--navy); }
 .tema-consigliere .relatori p { margin: 4px 0 0; color: var(--mut); font-size: 16px; line-height: 1.55; }
 .tema-consigliere .row .con { margin: 8px 0 0; font-size: 15px; font-weight: 600; color: var(--cob); }
+/* La foto dei contatti e' gia' nel formato del riquadro: nessun ritaglio dal basso. */
+.tema-consigliere .foto.bassa { object-position: 50% 30%; }
+.tema-consigliere .filters button { min-height: 44px; }

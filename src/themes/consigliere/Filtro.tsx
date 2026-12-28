@@ -53,20 +53,22 @@ export function Filtro({
   return (
     <div className="filtro">
       <div className="comandi" role="search" aria-label={`Cerca fra le ${nome}`}>
-        <label htmlFor={`${id}-cerca`}>Cerca fra le {nome}</label>
+        <label className="solo-lettori" htmlFor={`${id}-cerca`}>Cerca fra le {nome}</label>
         <input
           id={`${id}-cerca`}
           type="search"
           value={cerca}
           onChange={(e) => setCerca(e.target.value)}
-          placeholder="Scrivi una parola: una via, un tema, un luogo…"
+          placeholder={`Cerca fra le ${nome}`}
           autoComplete="off"
           enterKeyHint="search"
         />
         {tipi.length > 1 && (
-          <div className="tipi" role="group" aria-label="Mostra solo un tipo">
+          // Stessi filtri del prototipo: classe "filters", voce attiva con "on".
+          <div className="filters" role="group" aria-label="Mostra solo un tipo">
             {["", ...tipi].map((t) => (
-              <button key={t || "tutte"} type="button" aria-pressed={tipo === t} onClick={() => setTipo(t)}>
+              <button key={t || "tutte"} type="button" aria-pressed={tipo === t}
+                className={tipo === t ? "on" : undefined} onClick={() => setTipo(t)}>
                 {t || "Tutte"}
               </button>
             ))}
@@ -86,17 +88,15 @@ export function Filtro({
       <div ref={elenco}>{children}</div>
 
       {conteggio && filtrando && conteggio.trovate === 0 && (
-        <p className="vuoto">
+        <p className="more">
           Nessun risultato.{" "}
-          <button type="button" className="svuota" onClick={() => { setCerca(""); setTipo(""); }}>
-            Togli ricerca e filtri
-          </button>
+          <button type="button" onClick={() => { setCerca(""); setTipo(""); }}>Togli ricerca e filtri</button>
         </p>
       )}
       {nascoste > 0 && (
-        <button type="button" className="altre" onClick={() => setTutte(true)}>
-          Mostra tutte le {nome} (altre {nascoste})
-        </button>
+        <p className="more">
+          <button type="button" onClick={() => setTutte(true)}>Tutte le {nome} (altre {nascoste})</button>
+        </p>
       )}
     </div>
   );
