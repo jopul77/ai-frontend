@@ -19,7 +19,7 @@ import { createBlockId, serializeBlocks, type Block } from "@/components/admin/b
 type BloccoPacchetto =
   | { tipo: "apertura"; titolo: string; testo?: string; immagine?: string; pulsante?: string; indirizzo?: string }
   | { tipo: "testo"; html: string }
-  | { tipo: "immagine"; file: string; alt?: string };
+  | { tipo: "immagine"; file: string; alt?: string; didascalia?: string };
 
 interface PaginaPacchetto {
   slug: string;
@@ -77,7 +77,7 @@ function blocchiDi(pagina: PaginaPacchetto, indirizzi: Map<string, string>): Blo
       out.push({
         id: createBlockId(),
         type: "image",
-        props: { src: indirizzi.get(b.file) ?? "", alt: b.alt ?? "", rounded: true, shadow: false },
+        props: { src: indirizzi.get(b.file) ?? "", alt: b.alt ?? "", caption: b.didascalia ?? "", rounded: true, shadow: false },
       });
     }
   }

@@ -1,3 +1,4 @@
+import { Amici, amiciDi } from "./Amici";
 import { api } from "@/lib/api";
 import type { ApprofondimentoDto, PageDto } from "@/lib/api";
 import type { SiteProfile } from "@/lib/site";
@@ -56,13 +57,14 @@ export async function ConsigliereHome({ site }: Readonly<{ site: SiteProfile }>)
   const conAttivita = isModuleEnabled(site, "eventi");
   const conNews = isModuleEnabled(site, "pressSearch") || isModuleEnabled(site, "approfondimenti");
 
-  const [home, chiSono, impegni, contatti, attivita, news] = await Promise.all([
+  const [home, chiSono, impegni, contatti, attivita, news, paginaAmici] = await Promise.all([
     pagina("homepage"),
     pagina("chi-sono"),
     pagina("impegni"),
     pagina("contatti"),
     conAttivita ? vociAttivita() : Promise.resolve([] as VoceAttivita[]),
     conNews ? ultimeNews() : Promise.resolve([]),
+    pagina("amici"),
   ]);
 
   const nome = site.name || "Il tuo nome";
@@ -216,6 +218,8 @@ export async function ConsigliereHome({ site }: Readonly<{ site: SiteProfile }>)
       <section className="sec cobalt" id="contatti">
         <BloccoContatti idPrefisso="home" foto={fotoContatti} />
       </section>
+
+      <Amici titolo={paginaAmici?.title || "Amici"} amici={amiciDi(paginaAmici?.content)} />
 
       <Pannello schede={schede} />
     </>

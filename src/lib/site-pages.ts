@@ -98,6 +98,13 @@ export const PAGINE_CONSIGLIERE: SitePage[] = [
     icon: "📧",
   },
   {
+    slug: "amici",
+    title: "Amici",
+    description: "Un blocco Immagine per ogni amico: logo, nome nel testo alternativo, indirizzo del sito nella didascalia",
+    route: "/#amici",
+    icon: "🤝",
+  },
+  {
     slug: "privacy",
     title: "Privacy",
     description: "Informativa sulla privacy del sito",

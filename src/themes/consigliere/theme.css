@@ -469,3 +469,12 @@ html.tc-lock {background:#0F2140}
 /* Niente parole spezzate a fine riga: vanno a capo intere ("Bi-blioteca", "at-tuazione"). */
 .tema-consigliere, .tema-consigliere * { hyphens: manual; -webkit-hyphens: manual; }
 .tema-consigliere h1, .tema-consigliere h2, .tema-consigliere h3 { overflow-wrap: break-word; word-break: normal; text-wrap: balance; }
+
+/* fascia "Amici": loghi con il nome sotto, ciascuno e' un collegamento */
+.tema-consigliere .amici { background: #fff; padding: 56px 0; }
+.tema-consigliere .amici ul { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 28px 40px; align-items: flex-start; }
+.tema-consigliere .amici li > a, .tema-consigliere .amici li > div { display: grid; justify-items: center; gap: 10px; width: 132px; text-align: center; text-decoration: none; color: var(--ink); }
+.tema-consigliere .amici img { width: 96px; height: 96px; object-fit: contain; border-radius: 20px; background: #fff; transition: transform .2s; }
+.tema-consigliere .amici a:hover img, .tema-consigliere .amici a:focus-visible img { transform: translateY(-3px); }
+.tema-consigliere .amici span { font-size: 14px; font-weight: 600; line-height: 1.3; }
+.tema-consigliere .amici a:hover span { text-decoration: underline; text-underline-offset: 3px; }
