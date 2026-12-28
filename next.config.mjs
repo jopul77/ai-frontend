@@ -132,16 +132,10 @@ const nextConfig = {
       : [];
 
     return [
-      // Proxy API backend per evitare CORS (usato dai componenti admin client-side)
-      // Il prefisso /cms-api/ evita conflitti con /api/auth/* di Auth.js
-      {
-        source: "/cms-api/:path*",
-        destination: `${apiBaseNormalized}${apiBaseHasPrefix ? "/:path*" : "/api/:path*"}`,
-      },
-      {
-        source: "/media/:path*",
-        destination: `${apiBaseNormalized}${mediaPath}`,
-      },
+      // /cms-api/* e /media/* NON stanno qui: le regole di questo elenco
+      // vengono fissate al momento della build, quindi punterebbero al backend
+      // indicato in quel momento. Le servono src/app/cms-api e src/app/media,
+      // che leggono l'indirizzo del backend a ogni richiesta.
       ...indexNowRewrites,
     ];
   },

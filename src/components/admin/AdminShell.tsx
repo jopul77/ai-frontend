@@ -215,8 +215,14 @@ const NAV: NavItem[] = [
 export function AdminShell({
                              user,
                              children,
+                             nomeSito = "Blaise Pascal",
+                             conLogo = true,
                            }: {
   user: { name?: string | null; email?: string | null; image?: string | null };
+  /** Nome mostrato in testa alla barra laterale. */
+  nomeSito?: string;
+  /** Il logo in /logo.png è quello del sito storico: gli altri siti non lo mostrano. */
+  conLogo?: boolean;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -282,10 +288,10 @@ export function AdminShell({
       <>
         <div className="px-5 py-5 border-b border-white/10 flex items-center justify-between">
           <Link href="/admin" className="flex items-center gap-2">
-            <img src="/logo.png" alt="" className="h-9 w-auto rounded" />
+            {conLogo && <img src="/logo.png" alt="" className="h-9 w-auto rounded" />}
             <div className="leading-tight text-left">
               <span className="text-[10px] uppercase tracking-wider text-white/60 block">Admin</span>
-              <span className="text-sm font-bold text-white">Blaise Pascal</span>
+              <span className="text-sm font-bold text-white">{nomeSito}</span>
             </div>
           </Link>
           <button

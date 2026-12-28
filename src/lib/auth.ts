@@ -2,6 +2,20 @@ import NextAuth from "next-auth";
 import Keycloak from "next-auth/providers/keycloak";
 import { jwtDecode } from "jwt-decode";
 
+/**
+ * Ruoli dell'utente come li usa l'area admin ("admin", "editor").
+ * I realm nuovi li chiamano CMS_ADMIN e CMS_EDITOR: qui si aggiunge il nome
+ * breve, lasciando quelli originali.
+ */
+function ruoliDi(realm: unknown): string[] {
+  const ruoli = Array.isArray(realm) ? realm.filter((r): r is string => typeof r === "string") : [];
+  const brevi: Record<string, string> = { CMS_ADMIN: "admin", CMS_EDITOR: "editor" };
+  const out = new Set(ruoli);
+  for (const r of ruoli) if (brevi[r]) out.add(brevi[r]);
+  return [...out];
+}
+
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
   trustHost: true,
 
@@ -32,7 +46,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         try {
           const decoded = jwtDecode(account.access_token as string) as any;
-          token.roles = decoded.realm_access?.roles || [];
+          token.roles = ruoliDi(decoded.realm_access?.roles);
         } catch (e) {
           token.roles = [];
         }

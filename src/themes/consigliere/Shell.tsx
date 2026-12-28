@@ -1,16 +1,29 @@
 import type { ReactNode } from "react";
 import type { SiteProfile } from "@/lib/site";
 import { isModuleEnabled } from "@/lib/site";
+import { api } from "@/lib/api";
 import { firma, testo } from "./fonts";
 import { Testata } from "./Testata";
 import type { VoceMenu } from "./Testata";
-import { Effetti } from "./Effetti";
+import { Cornice } from "./Cornice";
 import "./theme.css";
 
-/** Voci del menu: dipendono dai moduli attivi nel profilo. */
-export function vociMenu(site: SiteProfile): VoceMenu[] {
+/** La presentazione esiste solo se nel CMS c'è la pagina "chi-sono". */
+async function haChiSono(): Promise<boolean> {
+  try {
+    return Boolean(await api.pages.bySlug("chi-sono"));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Voci del menu: dipendono dai moduli attivi nel profilo. "Chi sono" compare
+ * solo quando la sezione esiste, per non avere una voce che non porta a nulla.
+ */
+export function vociMenu(site: SiteProfile, conChiSono: boolean): VoceMenu[] {
   const voci: VoceMenu[] = [{ href: "/", etichetta: "Home" }];
-  if (isModuleEnabled(site, "pages")) voci.push({ href: "/#bio", etichetta: "Chi sono" });
+  if (conChiSono && isModuleEnabled(site, "pages")) voci.push({ href: "/#bio", etichetta: "Chi sono" });
   if (isModuleEnabled(site, "eventi")) voci.push({ href: "/#attivita", etichetta: "Attività in Comune" });
   if (isModuleEnabled(site, "pressSearch") || isModuleEnabled(site, "approfondimenti")) {
     voci.push({ href: "/#news", etichetta: "News" });
@@ -31,21 +44,28 @@ export function mottoERuolo(site: SiteProfile): { motto: string; ruolo: string }
   return { motto: d.slice(0, i).trim(), ruolo: ruolo.charAt(0).toUpperCase() + ruolo.slice(1) };
 }
 
-/** Cornice del tema: intestazione, striscia tricolore, corpo, piè di pagina. */
-export function ConsigliereShell({
+/**
+ * Cornice del tema: intestazione, striscia tricolore, corpo, piè di pagina.
+ * L'area admin e l'accesso restano fuori dalla cornice (vedi Cornice).
+ */
+export async function ConsigliereShell({
   site,
   children,
 }: Readonly<{ site: SiteProfile; children: ReactNode }>) {
   const nome = site.name || "Il tuo nome";
   const { motto, ruolo } = mottoERuolo(site);
+  const conChiSono = await haChiSono();
 
   return (
-    <div className={`tema-consigliere ${testo.variable} ${firma.variable}`}>
-      <Effetti />
-      <div id="page">
-        <Testata nome={nome} voci={vociMenu(site)} />
-        <div className="trico" aria-hidden="true"><i /><i /><i /></div>
-        <main>{children}</main>
+    <Cornice
+      classe={`tema-consigliere ${testo.variable} ${firma.variable}`}
+      testata={
+        <>
+          <Testata nome={nome} voci={vociMenu(site, conChiSono)} />
+          <div className="trico" aria-hidden="true"><i /><i /><i /></div>
+        </>
+      }
+      pie={
         <footer>
           <span>
             &copy; {nome}
@@ -56,9 +76,9 @@ export function ConsigliereShell({
             <a href="/privacy">Privacy</a> · <a href="/cookie">Cookie</a>
           </span>
         </footer>
-      </div>
-      {/* Il pannello a schede viene montato qui, fuori dalla pagina che rimpicciolisce. */}
-      <div id="tc-stage" />
-    </div>
+      }
+    >
+      {children}
+    </Cornice>
   );
 }
