@@ -434,7 +434,7 @@ export function AdminShell({
           </header>
 
           <main className="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-6 bg-neutral-50 text-left">
-            <SitoAdminProvider value={{ storico: conLogo }}>{children}</SitoAdminProvider>
+            <SitoAdminProvider value={{ storico: conLogo, nome: nomeSito }}>{children}</SitoAdminProvider>
           </main>
         </div>
       </div>

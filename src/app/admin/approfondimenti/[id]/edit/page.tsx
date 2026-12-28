@@ -1,5 +1,6 @@
 import { ApprofondimentoEditor } from "@/components/admin/ApprofondimentoEditor";
 import { api } from "@/lib/api";
+import { TitoloSito } from "@/components/admin/TitoloSito";
 
 /**
  * Accetta sia ID numerico sia slug nell'URL.
@@ -15,7 +16,7 @@ export default async function EditApprofondimentoPage({ params }: { params: Prom
   if (!Number.isNaN(numericId) && String(numericId) === id.trim()) {
     return (
       <div>
-        <h2 className="text-2xl font-bold text-[#1a3a5c] mb-6">Modifica approfondimento</h2>
+        <TitoloSito storico="Modifica approfondimento" altrove="Modifica news" />
         <ApprofondimentoEditor approfondimentoId={numericId} />
       </div>
     );
@@ -27,7 +28,7 @@ export default async function EditApprofondimentoPage({ params }: { params: Prom
     if (approf?.id) {
       return (
         <div>
-          <h2 className="text-2xl font-bold text-[#1a3a5c] mb-6">Modifica approfondimento</h2>
+          <TitoloSito storico="Modifica approfondimento" altrove="Modifica news" />
           <ApprofondimentoEditor approfondimentoId={approf.id} />
         </div>
       );

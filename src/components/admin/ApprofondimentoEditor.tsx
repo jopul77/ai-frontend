@@ -1,6 +1,7 @@
 "use client";
 
 import type * as React from "react";
+import { useSitoAdmin } from "@/components/admin/SitoAdmin";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { TipTapEditor } from "@/components/admin/TipTapEditor";
@@ -955,13 +956,72 @@ function MediaAttachmentsPanel({
   );
 }
 
+/** Due testi uguali a meno di spazi e maiuscole: serve a capire se un suggerimento è già applicato. */
+function stessoTesto(a: string | null | undefined, b: string | null | undefined): boolean {
+  const pulito = (t: string | null | undefined) => (t ?? "").trim().replace(/\s+/g, " ").toLowerCase();
+  return pulito(a) === pulito(b);
+}
+
+/**
+ * Data proposta dall'IA nel formato dei campi data (AAAA-MM-GG). L'IA la scrive in molti modi
+ * ("2026-12-28T10:00:00", "28/12/2026", "28 dicembre 2026"): se non si riesce a leggerla,
+ * stringa vuota, e il suggerimento non viene mostrato.
+ */
+function dataDaIa(grezza: string | null | undefined): string {
+  const t = (grezza ?? "").trim();
+  if (!t) return "";
+  const iso = t.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
+  const ita = t.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);
+  if (ita) return `${ita[3]}-${ita[2].padStart(2, "0")}-${ita[1].padStart(2, "0")}`;
+  const MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
+  const parole = t.toLowerCase().match(/(\d{1,2})\s+([a-zà-ú]+)\s+(\d{4})/);
+  if (parole) {
+    const mese = MESI.findIndex((m) => m.startsWith(parole[2].slice(0, 3)));
+    if (mese >= 0) return `${parole[3]}-${String(mese + 1).padStart(2, "0")}-${parole[1].padStart(2, "0")}`;
+  }
+  return "";
+}
+
 /* ══════════════════════════════════════════════════════════════════
    Main Editor
    ══════════════════════════════════════════════════════════════════ */export function ApprofondimentoEditor({ approfondimentoId }: { approfondimentoId?: number }) {
   const router = useRouter();
+  const sito = useSitoAdmin();
+  // "Mattia" da "Mattia Marziani": serve all'etichetta del commento.
+  const nomeProprioSito = (sito.nome || "").trim().split(/\s+/)[0] || "chi pubblica";
   const [form, setForm] = useState<ApprofondimentoForm>(EMPTY);
   const [categories, setCategories] = useState<CategoryDto[]>([]);
   const [catsLoading, setCatsLoading] = useState(true);
+  /** Vero solo se l'elenco non è arrivato: un elenco vuoto non è un errore. */
+  const [catsErrore, setCatsErrore] = useState(false);
+  const [nuovaCategoria, setNuovaCategoria] = useState("");
+  const [creoCategoria, setCreoCategoria] = useState(false);
+  const [erroreCategoria, setErroreCategoria] = useState<string | null>(null);
+
+  /** Crea una categoria senza lasciare la scheda e la seleziona subito. */
+  const aggiungiCategoria = async () => {
+    const nome = nuovaCategoria.trim().replace(/\s+/g, " ");
+    if (!nome) return;
+    const esistente = categories.find((c) => c.name.toLowerCase() === nome.toLowerCase());
+    if (esistente) {
+      setForm((prev) => (prev.categoryIds.includes(esistente.id) ? prev : { ...prev, categoryIds: [...prev.categoryIds, esistente.id] }));
+      setNuovaCategoria("");
+      return;
+    }
+    setCreoCategoria(true);
+    setErroreCategoria(null);
+    try {
+      const creata = await api.categories.create({ name: nome });
+      setCategories((prima) => [...prima, creata]);
+      setForm((prev) => ({ ...prev, categoryIds: [...prev.categoryIds, creata.id] }));
+      setNuovaCategoria("");
+    } catch (err) {
+      setErroreCategoria(err instanceof Error ? err.message : "Categoria non creata");
+    } finally {
+      setCreoCategoria(false);
+    }
+  };
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [loading, setLoading] = useState(!!approfondimentoId);
@@ -975,13 +1035,14 @@ function MediaAttachmentsPanel({
   // AI data
   const [originalData, setOriginalData] = useState<ApprofondimentoDto | null>(null);
   const [aiSuggestion, setAiSuggestion] = useState<AiSuggestion | null>(null);
+  const dataIa = dataDaIa(aiSuggestion?.data);
   const [feedbackList, setFeedbackList] = useState<AiFeedbackDto[]>([]);
 
   useEffect(() => {
     fetch("/cms-api/categories")
       .then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r.json(); })
       .then((cats: CategoryDto[]) => setCategories(cats))
-      .catch((err) => console.error("[ApprofondimentoEditor] categorie non caricate:", err))
+      .catch((err) => { setCatsErrore(true); console.error("[ApprofondimentoEditor] categorie non caricate:", err); })
       .finally(() => setCatsLoading(false));
   }, []);
 
@@ -1034,6 +1095,13 @@ function MediaAttachmentsPanel({
       setForm((prev) => ({ ...prev, [key]: value })),
     [],
   );
+
+  /** Campi compilati con "Usa" e non ancora salvati: lo si ricorda a chi lavora. */
+  const [usati, setUsati] = useState<string[]>([]);
+  const usa = (campo: "titolo" | "data" | "autori" | "fonte", valore: string) => {
+    update(campo, valore);
+    setUsati((prima) => (prima.includes(campo) ? prima : [...prima, campo]));
+  };
 
   const toggleCategory = useCallback((id: number) => {
     setForm((prev) => ({
@@ -1119,6 +1187,7 @@ function MediaAttachmentsPanel({
       };
       if (originalData?.id) {
         await api.approfondimenti.updateById(originalData.id, payload);
+        setUsati([]);
         setSuccess("Approfondimento aggiornato!"); setTimeout(() => setSuccess(null), 3000);
       } else {
         await api.approfondimenti.create(payload);
@@ -1251,10 +1320,15 @@ function MediaAttachmentsPanel({
           AI titolo banner immediatamente sopra come suggerimento contestuale,
           poi la textarea auto-espandibile in modo che TUTTO il titolo sia
           sempre leggibile senza scrollbar interna. */}
-      {aiSuggestion?.titolo && aiSuggestion.titolo !== form.titolo && (
+      {usati.length > 0 && (
+        <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800" role="status">
+          Suggerimento applicato a: {usati.join(", ")}. Diventa definitivo solo quando salvi, con il pulsante in fondo alla scheda.
+        </p>
+      )}
+      {aiSuggestion?.titolo && !stessoTesto(aiSuggestion.titolo, form.titolo) && (
         <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 flex items-center justify-between gap-3">
           <div className="text-xs min-w-0"><span className="font-semibold text-purple-700">🤖 Titolo AI:</span> <span className="text-purple-600 break-words">{aiSuggestion.titolo}</span></div>
-          <button type="button" onClick={() => update("titolo", aiSuggestion.titolo!)} className="shrink-0 text-[11px] bg-purple-600 text-white px-2.5 py-1 rounded font-semibold hover:bg-purple-700">Usa</button>
+          <button type="button" onClick={() => usa("titolo", aiSuggestion.titolo!.trim())} className="shrink-0 text-[11px] bg-purple-600 text-white px-2.5 py-1 rounded font-semibold hover:bg-purple-700">Usa</button>
         </div>
       )}
       <div>
@@ -1271,8 +1345,10 @@ function MediaAttachmentsPanel({
       {/* ── 2) Contenuto ──────────────────────────────────────── */}
       <div>
         <div className="flex items-center gap-2 mb-1 flex-wrap">
-          <label className="text-sm font-semibold text-neutral-700">Contenuto</label>
-          {form.descriptionSource !== "MANUAL" && (
+          <label className="text-sm font-semibold text-neutral-700">
+            {sito.storico ? "Contenuto" : `Il commento di ${nomeProprioSito}`}
+          </label>
+          {sito.storico && form.descriptionSource !== "MANUAL" && (
             <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${
               form.descriptionSource === "AI_SUGGESTION" ? "bg-purple-100 text-purple-700" : "bg-amber-100 text-amber-700"
             }`}>Sorgente: {form.descriptionSource === "AI_SUGGESTION" ? "🤖 AI" : "📰 Estratto"}</span>
@@ -1280,7 +1356,7 @@ function MediaAttachmentsPanel({
           {/* Pulsante rigenera contenuto (C9): rifa la pipeline AI sul solo
               campo contenuto. Visibile solo su approfondimenti esistenti con
               URL esterna — senza URL non c'è nulla da rigenerare. */}
-          {approfondimentoId && originalData?.urlEsterna && (
+          {sito.storico && approfondimentoId && originalData?.urlEsterna && (
             <button
               type="button"
               onClick={handleRegenerateContenuto}
@@ -1303,7 +1379,7 @@ function MediaAttachmentsPanel({
           </div>
         </div>
         {contentTab === "edit" ? (
-          <TipTapEditor content={form.contenuto} onChange={(html) => update("contenuto", html)} placeholder="Scrivi il contenuto…" />
+          <TipTapEditor content={form.contenuto} onChange={(html) => update("contenuto", html)} placeholder={sito.storico ? "Scrivi il contenuto…" : "Scrivi il commento: compare sul sito sotto il titolo della notizia. Puoi lasciarlo vuoto."} />
         ) : (
           <div className="border border-neutral-200 rounded-lg bg-white p-6 min-h-[300px]">
             {form.contenuto ? (
@@ -1317,26 +1393,26 @@ function MediaAttachmentsPanel({
       </div>
 
       {/* ── 3) Data, Autori, Fonte (con eventuali AI banner sopra) ── */}
-      {(aiSuggestion?.data && aiSuggestion.data !== form.data) ||
-       (aiSuggestion?.autori && aiSuggestion.autori.length > 0 && aiSuggestion.autori.join(", ") !== form.autori) ||
-       (aiSuggestion?.fonte && aiSuggestion.fonte !== form.fonte) ? (
+      {(dataIa && dataIa !== form.data.slice(0, 10)) ||
+       (aiSuggestion?.autori && aiSuggestion.autori.length > 0 && !stessoTesto(aiSuggestion.autori.join(", "), form.autori)) ||
+       (aiSuggestion?.fonte && !stessoTesto(aiSuggestion.fonte, form.fonte)) ? (
         <div className="space-y-2">
-          {aiSuggestion?.data && aiSuggestion.data !== form.data && (
+          {dataIa && dataIa !== form.data.slice(0, 10) && (
             <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 flex items-center justify-between gap-3">
-              <div className="text-xs min-w-0"><span className="font-semibold text-purple-700">🤖 Data AI:</span> <span className="text-purple-600">{aiSuggestion.data}</span></div>
-              <button type="button" onClick={() => update("data", aiSuggestion.data!.slice(0, 10))} className="shrink-0 text-[11px] bg-purple-600 text-white px-2.5 py-1 rounded font-semibold hover:bg-purple-700">Usa</button>
+              <div className="text-xs min-w-0"><span className="font-semibold text-purple-700">🤖 Data AI:</span> <span className="text-purple-600">{new Date(`${dataIa}T12:00:00`).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" })}</span></div>
+              <button type="button" onClick={() => usa("data", dataIa)} className="shrink-0 text-[11px] bg-purple-600 text-white px-2.5 py-1 rounded font-semibold hover:bg-purple-700">Usa</button>
             </div>
           )}
-          {aiSuggestion?.autori && aiSuggestion.autori.length > 0 && aiSuggestion.autori.join(", ") !== form.autori && (
+          {aiSuggestion?.autori && aiSuggestion.autori.length > 0 && !stessoTesto(aiSuggestion.autori.join(", "), form.autori) && (
             <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 flex items-center justify-between gap-3">
               <div className="text-xs min-w-0"><span className="font-semibold text-purple-700">🤖 Autori AI:</span> <span className="text-purple-600 break-words">{aiSuggestion.autori.join(", ")}</span></div>
-              <button type="button" onClick={() => update("autori", aiSuggestion.autori!.join(", "))} className="shrink-0 text-[11px] bg-purple-600 text-white px-2.5 py-1 rounded font-semibold hover:bg-purple-700">Usa</button>
+              <button type="button" onClick={() => usa("autori", aiSuggestion.autori!.join(", "))} className="shrink-0 text-[11px] bg-purple-600 text-white px-2.5 py-1 rounded font-semibold hover:bg-purple-700">Usa</button>
             </div>
           )}
-          {aiSuggestion?.fonte && aiSuggestion.fonte !== form.fonte && (
+          {aiSuggestion?.fonte && !stessoTesto(aiSuggestion.fonte, form.fonte) && (
             <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 flex items-center justify-between gap-3">
               <div className="text-xs min-w-0"><span className="font-semibold text-purple-700">🤖 Fonte AI:</span> <span className="text-purple-600 break-words">{aiSuggestion.fonte}</span></div>
-              <button type="button" onClick={() => update("fonte", aiSuggestion.fonte!)} className="shrink-0 text-[11px] bg-purple-600 text-white px-2.5 py-1 rounded font-semibold hover:bg-purple-700">Usa</button>
+              <button type="button" onClick={() => usa("fonte", aiSuggestion.fonte!.trim())} className="shrink-0 text-[11px] bg-purple-600 text-white px-2.5 py-1 rounded font-semibold hover:bg-purple-700">Usa</button>
             </div>
           )}
         </div>
@@ -1399,8 +1475,10 @@ function MediaAttachmentsPanel({
         <label className="block text-base sm:text-sm font-semibold text-neutral-700 mb-2">Categorie</label>
         {catsLoading ? (
           <p className="text-xs text-neutral-400">Caricamento categorie…</p>
+        ) : catsErrore ? (
+          <p className="text-xs text-amber-600">Elenco delle categorie non disponibile in questo momento: ricarica la pagina.</p>
         ) : categories.length === 0 ? (
-          <p className="text-xs text-amber-600">Nessuna categoria trovata — verifica che il backend sia raggiungibile.</p>
+          <p className="text-xs text-neutral-500">Non ci sono ancora categorie: scrivi la prima qui sotto.</p>
         ) : (
           <div className="flex flex-wrap gap-2">
             {categories.map((cat) => {
@@ -1414,6 +1492,26 @@ function MediaAttachmentsPanel({
                 </button>
               );
             })}
+          </div>
+        )}
+        {!catsLoading && !catsErrore && (
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <input
+              type="text"
+              value={nuovaCategoria}
+              onChange={(e) => setNuovaCategoria(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void aggiungiCategoria(); } }}
+              placeholder="Nuova categoria…"
+              aria-label="Nuova categoria"
+              maxLength={60}
+              className="w-56 rounded-full border border-dashed border-neutral-400 px-4 py-2 text-sm outline-none focus:border-[#4a90c4]"
+            />
+            <button type="button" onClick={() => void aggiungiCategoria()} disabled={creoCategoria || !nuovaCategoria.trim()}
+              className="rounded-full border border-neutral-300 px-3 py-2 text-sm text-neutral-700 disabled:opacity-40">
+              {creoCategoria ? "Creo…" : "Aggiungi"}
+            </button>
+            <a href="/admin/categorie" className="text-xs text-neutral-500 underline">Gestisci le categorie</a>
+            {erroreCategoria && <span className="text-xs text-red-600" role="alert">{erroreCategoria}</span>}
           </div>
         )}
       </div>

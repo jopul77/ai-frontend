@@ -9,6 +9,8 @@ import { createContext, useContext } from "react";
 export interface SitoAdmin {
   /** Vero per il sito storico: valgono le sue pagine e i suoi blocchi predefiniti. */
   storico: boolean;
+  /** Nome del sito, per le etichette che lo citano ("Il commento di ..."). */
+  nome?: string;
 }
 
 const Contesto = createContext<SitoAdmin>({ storico: true });

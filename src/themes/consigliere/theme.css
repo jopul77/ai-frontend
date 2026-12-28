@@ -478,3 +478,9 @@ html.tc-lock {background:#0F2140}
 .tema-consigliere .amici a:hover img, .tema-consigliere .amici a:focus-visible img { transform: translateY(-3px); }
 .tema-consigliere .amici span { font-size: 14px; font-weight: 600; line-height: 1.3; }
 .tema-consigliere .amici a:hover span { text-decoration: underline; text-underline-offset: 3px; }
+
+/* filtri per categoria nell'elenco delle news */
+.tema-consigliere .filtri { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 28px; }
+.tema-consigliere .filtri a { padding: 9px 18px; border-radius: 999px; border: 2px solid var(--line); font-size: 15px; font-weight: 600; color: var(--navy); text-decoration: none; background: #fff; }
+.tema-consigliere .filtri a:hover { border-color: var(--cob); }
+.tema-consigliere .filtri a[aria-current="page"] { background: var(--cob); border-color: var(--cob); color: #fff; }

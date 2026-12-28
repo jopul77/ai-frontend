@@ -1,9 +1,10 @@
 import { ApprofondimentoEditor } from "@/components/admin/ApprofondimentoEditor";
+import { TitoloSito } from "@/components/admin/TitoloSito";
 
 export default function NuovoApprofondimentoPage() {
   return (
     <div>
-      <h2 className="text-2xl font-bold text-[#1a3a5c] mb-6">Nuovo approfondimento</h2>
+      <TitoloSito storico="Nuovo approfondimento" altrove="Nuova news" />
       <ApprofondimentoEditor />
     </div>
   );

@@ -149,6 +149,15 @@ export default function AdminRassegnaPage() {
   const [dal, setDal] = useState("");
   const [al, setAl] = useState("");
   const [testate, setTestate] = useState<string[]>([]);
+  /** Dopo quanti giorni le notizie mai pubblicate vengono cancellate; nullo finché non si sa. */
+  const [conserva, setConserva] = useState<number | null>(null);
+
+  useEffect(() => {
+    fetch(`${BASE}/pulizia`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((p: { conservaGiorni?: number } | null) => setConserva(p?.conservaGiorni ?? null))
+      .catch(() => setConserva(null));
+  }, []);
   const filtrata = testata !== "" || dal !== "" || al !== "";
 
   useEffect(() => {
@@ -223,6 +232,11 @@ export default function AdminRassegnaPage() {
         </p>
       )}
       {errore && <p className="text-sm text-red-600" role="alert">{errore}</p>}
+      {conserva !== null && conserva > 0 && (
+        <p className="text-xs text-neutral-500">
+          Le notizie da decidere o scartate vengono cancellate da sole dopo {conserva} giorni. Quelle pubblicate restano sempre.
+        </p>
+      )}
 
       <TestateRassegna />
 

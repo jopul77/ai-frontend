@@ -31,11 +31,11 @@ function Paginazione({ base, pagina, pagine }: Readonly<{ base: string; pagina: 
   return (
     <nav className="pager" aria-label="Pagine">
       {pagina > 0 ? (
-        <a className="btn solid" href={pagina === 1 ? base : `${base}?page=${pagina - 1}`}>← Più recenti</a>
+        <a className="btn solid" href={pagina === 1 ? base : `${base}${base.includes("?") ? "&" : "?"}page=${pagina - 1}`}>← Più recenti</a>
       ) : <span />}
       <span>Pagina {pagina + 1} di {pagine}</span>
       {pagina + 1 < pagine ? (
-        <a className="btn solid" href={`${base}?page=${pagina + 1}`}>Meno recenti →</a>
+        <a className="btn solid" href={`${base}${base.includes("?") ? "&" : "?"}page=${pagina + 1}`}>Meno recenti →</a>
       ) : <span />}
     </nav>
   );
@@ -65,11 +65,38 @@ export async function ElencoAttivita({ pagina }: Readonly<{ pagina: number }>) {
   );
 }
 
-export async function ElencoNews({ site, pagina }: Readonly<{ site: SiteProfile; pagina: number }>) {
+/** Categorie che hanno almeno una notizia pubblicata: solo queste diventano filtri. */
+async function categorieConNews(): Promise<Array<{ slug: string; name: string }>> {
+  try {
+    const tutte = (await api.categories.list()).slice(0, 24);
+    const piene = await Promise.all(
+      tutte.map(async (c) => {
+        try {
+          const r = await api.approfondimenti.list({ page: 0, size: 1, category: c.slug });
+          return (r.items?.length ?? 0) > 0 ? { slug: c.slug, name: c.name } : null;
+        } catch {
+          return null;
+        }
+      }),
+    );
+    return piene.filter((c): c is { slug: string; name: string } => c !== null);
+  } catch {
+    return [];
+  }
+}
+
+export async function ElencoNews({
+  site,
+  pagina,
+  categoria,
+}: Readonly<{ site: SiteProfile; pagina: number; categoria?: string }>) {
   let voci: ApprofondimentoDto[] = [];
   let pagine = 0;
+  const categorie = await categorieConNews();
+  // Una categoria sconosciuta o ormai vuota non filtra: si mostra tutto.
+  const scelta = categoria && categorie.some((c) => c.slug === categoria) ? categoria : undefined;
   try {
-    const res = await api.approfondimenti.list({ page: pagina, size: PER_PAGINA });
+    const res = await api.approfondimenti.list({ page: pagina, size: PER_PAGINA, category: scelta });
     voci = res.items ?? [];
     pagine = res.totalPages ?? 0;
   } catch {
@@ -80,6 +107,17 @@ export async function ElencoNews({ site, pagina }: Readonly<{ site: SiteProfile;
       <div className="wrap">
         <p className="eyebrow">News</p>
         <h1>Notizie, eventi e il mio commento</h1>
+        {categorie.length > 0 && (
+          <nav className="filtri" aria-label="Filtra per categoria">
+            <a href="/approfondimenti" aria-current={scelta ? undefined : "page"}>Tutte</a>
+            {categorie.map((c) => (
+              <a key={c.slug} href={`/approfondimenti?category=${encodeURIComponent(c.slug)}`}
+                aria-current={scelta === c.slug ? "page" : undefined}>
+                {c.name}
+              </a>
+            ))}
+          </nav>
+        )}
         {voci.length > 0 ? (
           <div className="pstack">
             {voci.map((n) => <CartaNews key={n.slug} news={n} nomeProprio={nomeProprio(site)} />)}
@@ -87,7 +125,7 @@ export async function ElencoNews({ site, pagina }: Readonly<{ site: SiteProfile;
         ) : (
           <p className="vuoto">Le notizie compariranno qui appena pubblicate.</p>
         )}
-        <Paginazione base="/approfondimenti" pagina={pagina} pagine={pagine} />
+        <Paginazione base={scelta ? `/approfondimenti?category=${encodeURIComponent(scelta)}` : "/approfondimenti"} pagina={pagina} pagine={pagine} />
       </div>
     </section>
   );

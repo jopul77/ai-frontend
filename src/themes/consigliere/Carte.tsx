@@ -149,7 +149,7 @@ export function CartaNews({
   return (
     <article className="pcard">
       <div className="pa">
-        <span className="tag">{[news.fonte, giorno(news.data)].filter(Boolean).join(" · ")}</span>
+        <span className="tag">{[news.fonte, giorno(news.data), ...(news.categories ?? []).map((c) => c.name)].filter(Boolean).join(" · ")}</span>
         <h3>
           <a href={`/approfondimenti/${news.slug}`} style={{ textDecoration: "none" }}>{news.titolo}</a>
         </h3>

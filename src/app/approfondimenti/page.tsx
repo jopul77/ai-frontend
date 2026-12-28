@@ -53,7 +53,7 @@ export default async function ApprofondimentiPage({
   const params = await searchParams;
   const page = Number(params.page || "0");
   if (!(await isTemaStorico())) {
-    return <ElencoNews site={await getSiteProfile()} pagina={Math.max(0, page || 0)} />;
+    return <ElencoNews site={await getSiteProfile()} pagina={Math.max(0, page || 0)} categoria={params.category || undefined} />;
   }
   const categorySlug = params.category || undefined;
 
