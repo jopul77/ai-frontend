@@ -484,3 +484,17 @@ html.tc-lock {background:#0F2140}
 .tema-consigliere .filtri a { padding: 9px 18px; border-radius: 999px; border: 2px solid var(--line); font-size: 15px; font-weight: 600; color: var(--navy); text-decoration: none; background: #fff; }
 .tema-consigliere .filtri a:hover { border-color: var(--cob); }
 .tema-consigliere .filtri a[aria-current="page"] { background: var(--cob); border-color: var(--cob); color: #fff; }
+
+/* Foto ritagliate: si tiene la parte alta, dove stanno i volti. Senza, il ritaglio parte dal
+   centro e su telefono taglia la testa. */
+.tema-consigliere .foto,
+.tema-consigliere .galleria img,
+.tema-consigliere .hero-img img { object-position: 50% 12%; }
+@media (max-width: 900px) {
+  /* i ritratti restano verticali anche su telefono, invece di diventare una striscia larga */
+  .tema-consigliere .foto { aspect-ratio: 4 / 5; }
+  .tema-consigliere .foto.bassa { aspect-ratio: 4 / 3; max-width: none; }
+  .tema-consigliere .hero-img { height: min(118vw, 560px); }
+}
+/* La foto dei contatti e' una scena larga con le persone in basso: li' si tiene la parte bassa. */
+.tema-consigliere .foto.bassa { object-position: 50% 75%; }
