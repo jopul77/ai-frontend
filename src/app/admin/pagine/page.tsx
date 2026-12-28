@@ -229,11 +229,11 @@ export default function AdminPaginePage() {
                       </p>
                     </div>
                     <span className={`shrink-0 inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                      p.status === "publish"
+                      (p.status === "publish" || p.status === "PUBLISHED")
                         ? "bg-green-100 text-green-700"
                         : "bg-neutral-100 text-neutral-500"
                     }`}>
-                      {p.status === "publish" ? "Pubblicata" : "Bozza"}
+                      {(p.status === "publish" || p.status === "PUBLISHED") ? "Pubblicata" : "Bozza"}
                     </span>
                   </div>
 

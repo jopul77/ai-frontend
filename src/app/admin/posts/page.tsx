@@ -53,9 +53,9 @@ export default function AdminPostsPage() {
       priority: "sm",
       render: (p) => (
         <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${
-          p.status === "publish" ? "bg-green-100 text-green-700" : "bg-neutral-100 text-neutral-500"
+          (p.status === "publish" || p.status === "PUBLISHED") ? "bg-green-100 text-green-700" : "bg-neutral-100 text-neutral-500"
         }`}>
-          {p.status === "publish" ? "Pubblicato" : "Bozza"}
+          {(p.status === "publish" || p.status === "PUBLISHED") ? "Pubblicato" : "Bozza"}
         </span>
       ),
     },
