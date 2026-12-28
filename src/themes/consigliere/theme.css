@@ -434,3 +434,15 @@ html.tc-lock {background:#0F2140}
   .tema-consigliere .two form input, .tema-consigliere .two form textarea { font-size: 20px; padding: 16px 18px; }
   .tema-consigliere .two form .btn { align-self: flex-start; }
 }
+
+/* Il menu resta in cima scorrendo: "hidden" sul contenitore del tema lo faceva
+   diventare un'area di scorrimento a se' e il menu fisso smetteva di funzionare;
+   "clip" taglia allo stesso modo senza questo effetto. */
+.tema-consigliere { overflow-x: clip; overflow-y: visible; }
+
+/* meno vuoto fra una sezione e l'altra, e sopra la prima dopo l'apertura */
+@media (min-width: 901px) {
+  .tema-consigliere .sec { padding: 64px 0; }
+  .tema-consigliere .hero + .sec { padding-top: 48px; }
+  .tema-consigliere .hero-img { margin-bottom: 0; border-radius: 44px 0 0 0; }
+}
