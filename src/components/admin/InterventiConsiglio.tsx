@@ -58,12 +58,24 @@ function Scheda({ f, onFatto }: Readonly<{ f: Frammento; onFatto: () => void }>)
   const [nota, setNota] = useState(f.sintesi?.nota ?? "");
   const [avviso, setAvviso] = useState<string | null>(null);
   const [errore, setErrore] = useState<string | null>(null);
-  const [inCorso, setInCorso] = useState(false);
+  /** Cosa sta succedendo in questo momento, in parole; nullo se non c'è nulla in corso. */
+  const [attesa, setAttesa] = useState<string | null>(null);
+  const inCorso = attesa !== null;
 
-  async function chiama(percorso: string, init: RequestInit, fatto: string) {
+  // Quando arriva una sintesi nuova (proposta dell'IA o correzione salvata) i campi si riallineano.
+  const impronta = `${f.sintesi?.titolo ?? ""}|${f.sintesi?.descrizione ?? ""}|${f.sintesi?.citazione ?? ""}|${f.sintesi?.nota ?? ""}`;
+  useEffect(() => {
+    setTitolo(f.sintesi?.titolo ?? "");
+    setDescrizione(f.sintesi?.descrizione ?? "");
+    setCitazione(f.sintesi?.citazione ?? "");
+    setNota(f.sintesi?.nota ?? "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [impronta]);
+
+  async function chiama(percorso: string, init: RequestInit, fatto: string, durante: string) {
     setErrore(null);
     setAvviso(null);
-    setInCorso(true);
+    setAttesa(durante);
     try {
       const r = await fetch(`${BASE}/${f.id}/${percorso}`, init);
       if (!r.ok) {
@@ -72,8 +84,10 @@ function Scheda({ f, onFatto }: Readonly<{ f: Frammento; onFatto: () => void }>)
       }
       setAvviso(fatto);
       onFatto();
+    } catch {
+      setErrore("Il backend non ha risposto: riprova.");
     } finally {
-      setInCorso(false);
+      setAttesa(null);
     }
   }
 
@@ -82,7 +96,7 @@ function Scheda({ f, onFatto }: Readonly<{ f: Frammento; onFatto: () => void }>)
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ titolo, descrizione, citazione, nota }),
-    }, "Correzione salvata.");
+    }, "Correzione salvata.", "Salvo la correzione…");
 
   return (
     <li className="bg-white rounded-xl border border-neutral-200 p-4 space-y-3">
@@ -125,19 +139,21 @@ function Scheda({ f, onFatto }: Readonly<{ f: Frammento; onFatto: () => void }>)
           Salva correzione
         </button>
         <button type="button" disabled={inCorso}
-          onClick={() => chiama("sintesi/rigenera", { method: "POST" }, "Nuova proposta dell'IA caricata.")}
+          onClick={() => chiama("sintesi/rigenera", { method: "POST" },
+            "Proposta pronta: titolo, descrizione e citazione sono stati compilati qui sopra.",
+            "L'IA sta scrivendo la proposta: può volerci fino a un minuto…")}
           className="px-4 py-2 rounded-lg border border-neutral-300 text-sm text-neutral-700 disabled:opacity-50">
           Nuova proposta dell&apos;IA
         </button>
         {(f.stato !== "APPROVATO" || !f.eventoId) && (
           <button type="button" disabled={inCorso}
-            onClick={() => chiama("approva", { method: "PUT" }, "Approvato: ora è fra le Attività.")}
+            onClick={() => chiama("approva", { method: "PUT" }, "Approvato: ora è fra le Attività.", "Porto l'intervento fra le Attività…")}
             className="px-4 py-2 rounded-lg border border-[#1a3a5c] text-[#1a3a5c] text-sm font-semibold disabled:opacity-50">
             Approva e porta in Attività
           </button>
         )}
         {f.stato !== "SCARTATO" && (
-          <button type="button" disabled={inCorso} onClick={() => chiama("scarta", { method: "PUT" }, "Scartato.")}
+          <button type="button" disabled={inCorso} onClick={() => chiama("scarta", { method: "PUT" }, "Scartato.", "Scarto l'intervento…")}
             className="px-4 py-2 rounded-lg text-sm text-neutral-600 underline disabled:opacity-50">
             Scarta
           </button>
@@ -148,8 +164,18 @@ function Scheda({ f, onFatto }: Readonly<{ f: Frammento; onFatto: () => void }>)
           </a>
         )}
       </div>
-      {avviso && <p className="text-sm text-neutral-700" role="status">{avviso}</p>}
-      {errore && <p className="text-sm text-red-600" role="alert">{errore}</p>}
+      {attesa && (
+        <p className="flex items-center gap-2 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-sm text-amber-800" role="status">
+          <span className="inline-block h-4 w-4 rounded-full border-2 border-amber-600 border-t-transparent animate-spin" aria-hidden="true" />
+          {attesa}
+        </p>
+      )}
+      {avviso && !attesa && (
+        <p className="rounded-lg bg-green-50 border border-green-200 px-3 py-2 text-sm text-green-800" role="status">✓ {avviso}</p>
+      )}
+      {errore && !attesa && (
+        <p className="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700" role="alert">{errore}</p>
+      )}
     </li>
   );
 }
@@ -192,8 +218,7 @@ export function InterventiConsiglio() {
         <>
           <p className="text-xs text-neutral-500">{totale} interventi{totale > voci.length ? `, mostrati i ${voci.length} più recenti` : ""}</p>
           <ul className="space-y-3">
-            {/* la chiave cambia con la sintesi: dopo un salvataggio i campi si riallineano */}
-            {voci.map((f) => <Scheda key={`${f.id}-${f.sintesi?.titolo ?? ""}-${f.stato}-${f.eventoId ?? ""}`} f={f} onFatto={carica} />)}
+            {voci.map((f) => <Scheda key={f.id} f={f} onFatto={carica} />)}
           </ul>
         </>
       )}
