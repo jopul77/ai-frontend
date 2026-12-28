@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { SITE_PAGES, isSitePage } from "@/lib/site-pages";
+import { pagineDelSito } from "@/lib/site-pages";
+import { useSitoAdmin } from "@/components/admin/SitoAdmin";
 import { api, type PageDto } from "@/lib/api";
 
 /**
@@ -15,6 +16,9 @@ interface PageStatus {
 }
 
 export default function AdminPaginePage() {
+  const { storico } = useSitoAdmin();
+  const SITE_PAGES = pagineDelSito(storico);
+  const isSitePage = (slug: string) => SITE_PAGES.some((p) => p.slug === slug);
   const [statuses, setStatuses] = useState<Record<string, PageStatus>>({});
   const [customPages, setCustomPages] = useState<PageDto[]>([]);
   const [loadingCustom, setLoadingCustom] = useState(true);

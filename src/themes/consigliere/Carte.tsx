@@ -17,6 +17,16 @@ export function htmlDi(contenuto: string | null | undefined): string {
     .join("\n\n");
 }
 
+/** Indirizzo della prima immagine di un contenuto a blocchi, se c'è. */
+export function primaImmagine(contenuto: string | null | undefined): string | null {
+  if (!contenuto || !isBlockContent(contenuto)) return null;
+  for (const b of deserializeBlocks(contenuto)) {
+    const src = b.type === "image" ? String((b.props as { src?: string }).src ?? "").trim() : "";
+    if (src) return src;
+  }
+  return null;
+}
+
 /** Testo semplice da un contenuto che può essere HTML o a blocchi. */
 export function soloTesto(contenuto: string | null | undefined): string {
   return htmlDi(contenuto)

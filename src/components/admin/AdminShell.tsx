@@ -4,6 +4,7 @@ import { signOut, useSession } from "next-auth/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { SitoAdminProvider } from "./SitoAdmin";
 
 interface NavItem {
   label: string;
@@ -391,7 +392,7 @@ export function AdminShell({
           </header>
 
           <main className="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-6 bg-neutral-50 text-left">
-            {children}
+            <SitoAdminProvider value={{ storico: conLogo }}>{children}</SitoAdminProvider>
           </main>
         </div>
       </div>

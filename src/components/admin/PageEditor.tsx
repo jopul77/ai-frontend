@@ -7,7 +7,8 @@ import { api, type PageInput } from "@/lib/api";
 import { PageBuilderEditor } from "@/components/admin/builder/PageBuilderEditor";
 import { isBlockContent, serializeBlocks } from "@/components/admin/builder/types";
 import { PageRenderer } from "@/components/PageRenderer";
-import { findSitePage, isSitePage, RESERVED_SLUGS } from "@/lib/site-pages";
+import { pagineDelSito, RESERVED_SLUGS } from "@/lib/site-pages";
+import { useSitoAdmin } from "@/components/admin/SitoAdmin";
 import { getDefaultBlocks } from "@/lib/default-page-blocks";
 
 type EditorTab = "edit" | "preview";
@@ -39,11 +40,13 @@ export function PageEditor({ slug }: { slug?: string }) {
   /** Incrementando questa chiave forziamo il re-mount del PageBuilderEditor */
   const [editorKey, setEditorKey] = useState(0);
 
-  const sitePage = slug ? findSitePage(slug) : undefined;
-  const isSite = slug ? isSitePage(slug) : false;
+  const { storico } = useSitoAdmin();
+  const sitePage = slug ? pagineDelSito(storico).find((p) => p.slug === slug) : undefined;
+  const isSite = Boolean(sitePage);
 
   /** Blocchi predefiniti per questa pagina (se esiste un default) */
-  const defaultBlocks = slug ? getDefaultBlocks(slug) : [];
+  // I blocchi predefiniti sono contenuti del sito storico: altrove si parte da zero.
+  const defaultBlocks = slug && storico ? getDefaultBlocks(slug) : [];
   const hasDefaults = defaultBlocks.length > 0;
 
   // Carica pagina esistente
@@ -327,7 +330,7 @@ export function PageEditor({ slug }: { slug?: string }) {
                 <div className="w-3 h-3 rounded-full bg-green-400" />
               </div>
               <div className="flex-1 bg-white rounded border border-neutral-200 px-3 py-1 text-xs text-neutral-500 font-mono">
-                ccpascal.it{sitePage?.route || `/${form.slug || "pagina"}`}
+                {typeof window === "undefined" ? "" : window.location.host}{sitePage?.route || `/${form.slug || "pagina"}`}
               </div>
               {slug && (
                 <a

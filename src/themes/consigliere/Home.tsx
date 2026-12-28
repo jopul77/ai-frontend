@@ -5,7 +5,7 @@ import { isModuleEnabled } from "@/lib/site";
 import { resolveImageUrl } from "@/lib/media-url";
 import { Pannello } from "./Pannello";
 import type { SchedaPannello } from "./Pannello";
-import { CartaNews, htmlDi, paragrafi } from "./Carte";
+import { CartaNews, htmlDi, paragrafi, primaImmagine } from "./Carte";
 import { ElencoVoci, vociAttivita } from "./Consiglio";
 import type { VoceAttivita } from "./Consiglio";
 import { BloccoContatti } from "./Contatti";
@@ -17,7 +17,7 @@ import { mottoERuolo } from "./Shell";
  *
  * I testi arrivano dalle pagine del CMS, così si modificano dall'area admin:
  *   - "homepage": il titolo è il titolo d'apertura, il contenuto è il testo
- *     introduttivo, l'immagine in evidenza è il ritratto;
+ *     introduttivo, il ritratto è l'immagine in evidenza o il primo blocco Immagine;
  *   - "chi-sono": titolo e testo della presentazione, un paragrafo per capoverso;
  *   - "impegni": il titolo è quello della sezione; un paragrafo per riquadro,
  *     con la prima riga come titolo del riquadro.
@@ -86,7 +86,7 @@ export async function ConsigliereHome({ site }: Readonly<{ site: SiteProfile }>)
   const nome = site.name || "Il tuo nome";
   const nomeProprio = nome.split(" ")[0];
   const { ruolo } = mottoERuolo(site);
-  const ritratto = resolveImageUrl(home?.featuredMedia);
+  const ritratto = resolveImageUrl(home?.featuredMedia) || primaImmagine(home?.content);
   const intro = paragrafi(home?.content);
   const storia = paragrafi(chiSono?.content);
   const listaRiquadri = riquadri(impegni?.content);

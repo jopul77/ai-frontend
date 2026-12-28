@@ -133,9 +133,10 @@ export default async function RootLayout({
   const site = await getSiteProfile();
   if (themeOf(site) === "consigliere") {
     return (
-      <html lang={site.language || "it"}>
-        {/* Nessun banner o informativa del sito storico: ogni sito collega il proprio. */}
-        <body className="antialiased">
+      <html lang={site.language || "it"} className={inter.variable}>
+        {/* Nessun banner o informativa del sito storico: ogni sito collega il proprio.
+            Il carattere di base serve all'area admin; il tema imposta i propri. */}
+        <body className="min-h-dvh bg-white text-neutral-900 antialiased font-sans">
           <Providers>
             <ConsigliereShell site={site}>{children}</ConsigliereShell>
           </Providers>

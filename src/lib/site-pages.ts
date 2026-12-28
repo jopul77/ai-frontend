@@ -64,6 +64,60 @@ export const SITE_PAGES: SitePage[] = [
   },
 ];
 
+/**
+ * Pagine fisse dei siti con tema "consigliere". Il tema legge da ciascuna il
+ * titolo, il testo dei blocchi "Testo" e, per la home, la prima immagine.
+ */
+export const PAGINE_CONSIGLIERE: SitePage[] = [
+  {
+    slug: "homepage",
+    title: "Apertura",
+    description: "Titolo = frase d'apertura. Un blocco Testo per l'introduzione, un blocco Immagine per il ritratto",
+    route: "/",
+    icon: "🏠",
+  },
+  {
+    slug: "chi-sono",
+    title: "Chi sono",
+    description: "Titolo e biografia: un blocco Testo, un capoverso per paragrafo",
+    route: "/#bio",
+    icon: "👤",
+  },
+  {
+    slug: "impegni",
+    title: "Perché mi impegno",
+    description: "Un blocco Testo: per ogni riquadro una riga di titolo e, a capo, il testo; riga vuota tra un riquadro e l'altro",
+    route: "/#ragioni",
+    icon: "✅",
+  },
+  {
+    slug: "contatti",
+    title: "Contatti",
+    description: "Recapiti e indicazioni per scrivere",
+    route: "/contatti",
+    icon: "📧",
+  },
+  {
+    slug: "privacy",
+    title: "Privacy",
+    description: "Informativa sulla privacy del sito",
+    route: "/privacy",
+    icon: "🔒",
+  },
+  {
+    slug: "cookie-policy",
+    title: "Cookie",
+    description: "Informativa sull'uso dei cookie",
+    route: "/cookie",
+    icon: "🍪",
+  },
+];
+
+/** Pagine fisse del sito su cui lavora l'area admin. */
+export function pagineDelSito(storico: boolean): SitePage[] {
+  return storico ? SITE_PAGES : PAGINE_CONSIGLIERE;
+}
+
 /** Verifica se uno slug corrisponde a una pagina del sito */
 export function isSitePage(slug: string): boolean {
   return SITE_PAGES.some((p) => p.slug === slug);

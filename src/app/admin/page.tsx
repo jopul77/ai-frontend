@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { SITE_PAGES } from "@/lib/site-pages";
+import { pagineDelSito } from "@/lib/site-pages";
+import { useSitoAdmin } from "@/components/admin/SitoAdmin";
 import { api } from "@/lib/api";
 
 interface Stats {
@@ -15,6 +16,7 @@ interface Stats {
 }
 
 export default function AdminDashboard() {
+  const { storico } = useSitoAdmin();
   const [stats, setStats] = useState<Stats>({ eventi: 0, approfondimenti: 0, proposti: 0, posts: 0, relatori: 0, feedbackMedia: 0 });
   const [loading, setLoading] = useState(true);
 
@@ -54,7 +56,7 @@ export default function AdminDashboard() {
     { label: "Eventi", count: stats.eventi, href: "/admin/eventi", color: "bg-blue-500" },
     { label: "Approfondimenti", count: stats.approfondimenti, href: "/admin/approfondimenti", color: "bg-emerald-500" },
     { label: "Post", count: stats.posts, href: "/admin/posts", color: "bg-orange-500" },
-    { label: "Pagine del sito", count: SITE_PAGES.length, href: "/admin/pagine", color: "bg-violet-500" },
+    { label: "Pagine del sito", count: pagineDelSito(storico).length, href: "/admin/pagine", color: "bg-violet-500" },
     { label: "Relatori", count: stats.relatori, href: "/admin/relatori", color: "bg-cyan-500" },
   ];
 
