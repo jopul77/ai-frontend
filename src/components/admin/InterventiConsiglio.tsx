@@ -125,7 +125,7 @@ function Scheda({ f, simile, onFatto }: Readonly<{ f: Frammento; simile?: Simile
         <textarea value={descrizione} onChange={(e) => setDescrizione(e.target.value)} rows={2} className={CAMPO} />
       </label>
       <label className="block text-xs font-semibold text-neutral-600">
-        Citazione (deve essere copiata tale e quale dalla trascrizione qui sotto)
+        Citazione (parole dell&apos;intervento: puoi correggere gli errori della trascrizione, non cambiare ciò che è stato detto)
         <textarea value={citazione} onChange={(e) => setCitazione(e.target.value)} rows={2} className={CAMPO} />
       </label>
       <label className="block text-xs font-semibold text-neutral-600">
@@ -219,6 +219,15 @@ function Scheda({ f, simile, onFatto }: Readonly<{ f: Frammento; simile?: Simile
   );
 }
 
+/** Avanzamento della riscrittura in blocco delle sintesi. */
+interface Riscrittura {
+  inCorso: boolean;
+  totali: number;
+  fatte: number;
+  saltate: number;
+  fallite: number;
+}
+
 /** Quanti interventi si caricano per volta. */
 const PASSO = 50;
 
@@ -229,6 +238,27 @@ export function InterventiConsiglio() {
   const [quanti, setQuanti] = useState(PASSO);
   const [filtro, setFiltro] = useState<"" | "PROPOSTO" | "APPROVATO" | "SCARTATO">("");
   const [simili, setSimili] = useState<Record<string, Simile>>({});
+  const [riscrittura, setRiscrittura] = useState<Riscrittura | null>(null);
+
+  const leggiRiscrittura = useCallback(async () => {
+    try {
+      const r = await fetch(`${BASE}/sintesi/riscrivi`, { cache: "no-store" });
+      if (r.ok) setRiscrittura((await r.json()) as Riscrittura);
+    } catch {
+      // senza avanzamento la pagina funziona lo stesso
+    }
+  }, []);
+
+  useEffect(() => { leggiRiscrittura(); }, [leggiRiscrittura]);
+
+  async function riscriviTutte() {
+    if (!window.confirm(
+      "L'IA riscrive titolo, descrizione e citazione di tutti gli interventi non scartati, tranne quelli che hai corretto a mano.\n\n" +
+      "Approvazioni e unioni restano; le attività collegate si aggiornano. Può durare più di un'ora.\n\nProcedo?")) return;
+    const r = await fetch(`${BASE}/sintesi/riscrivi`, { method: "POST" });
+    if (!r.ok && r.status !== 202 && r.status !== 409) setErrore(await messaggioDi(r));
+    leggiRiscrittura();
+  }
 
   const carica = useCallback(async () => {
     try {
@@ -267,6 +297,20 @@ export function InterventiConsiglio() {
       <div className="flex items-end justify-between">
         <h2 className="font-semibold text-[#1a3a5c]">Interventi estratti</h2>
         <button type="button" onClick={carica} className="text-sm text-neutral-600 underline">Aggiorna</button>
+      </div>
+      <div className="rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-700 flex flex-wrap items-center gap-3">
+        <button type="button" onClick={riscriviTutte} disabled={riscrittura?.inCorso}
+          className="rounded-lg border border-[#1a3a5c] px-3 py-1.5 text-sm font-semibold text-[#1a3a5c] disabled:opacity-50">
+          {riscrittura?.inCorso ? "Riscrittura in corso…" : "Riscrivi tutte le sintesi con l'IA"}
+        </button>
+        {riscrittura && (riscrittura.inCorso || riscrittura.totali > 0) && (
+          <span role="status">
+            {riscrittura.fatte + riscrittura.saltate + riscrittura.fallite} di {riscrittura.totali}: {riscrittura.fatte} riscritte,{" "}
+            {riscrittura.saltate} lasciate com&apos;erano, {riscrittura.fallite} non riuscite.
+            {riscrittura.inCorso ? " " : " Finito. "}
+            <button type="button" className="underline" onClick={() => { leggiRiscrittura(); carica(); }}>Aggiorna</button>
+          </span>
+        )}
       </div>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filtra per stato">
         {filtri.map((x) => (

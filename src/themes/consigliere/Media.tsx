@@ -118,3 +118,37 @@ export function MediaAttivita({ attivita }: Readonly<{ attivita: EventoDto }>) {
     </div>
   );
 }
+
+/**
+ * Relatori di un'attività (convegno, incontro pubblico): foto, nome e una riga di presentazione.
+ * Nulla se non ce ne sono.
+ */
+export function RelatoriAttivita({ attivita }: Readonly<{ attivita: EventoDto }>) {
+  const relatori = attivita.relatori ?? [];
+  if (relatori.length === 0) return null;
+  return (
+    <>
+      <h2>{relatori.length === 1 ? "Relatore" : "Relatori"}</h2>
+      <ul className="relatori">
+        {relatori.map((r) => {
+          const foto = resolveImageUrl(r.avatar);
+          const bio = (r.bio ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+          return (
+            <li key={r.id}>
+              {foto ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={foto} alt="" loading="lazy" decoding="async" />
+              ) : (
+                <span className="sigla" aria-hidden="true">{r.nome.trim().charAt(0).toUpperCase()}</span>
+              )}
+              <div>
+                <strong>{r.nome}</strong>
+                {bio && <p>{bio.length > 240 ? `${bio.slice(0, bio.lastIndexOf(" ", 240))}…` : bio}</p>}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}

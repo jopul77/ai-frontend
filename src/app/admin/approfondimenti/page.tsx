@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSitoAdmin } from "@/components/admin/SitoAdmin";
 import { useEffect, useState, useCallback } from "react";
 import { useSession } from "next-auth/react";
 import { api, type PageResponse, type ApprofondimentoDto, type ApprofondimentoStatus } from "@/lib/api";
@@ -42,6 +43,7 @@ const PIPELINE_BADGE: Record<string, { bg: string; text: string; label: string; 
 };
 
 export default function AdminApprofondimentiPage() {
+  const { storico } = useSitoAdmin();
   const [data, setData] = useState<PageResponse<ApprofondimentoDto> | null>(null);
   const [page, setPage] = useState(0);
   const [statusFilter, setStatusFilter] = useState<string | undefined>(undefined);
@@ -136,7 +138,7 @@ export default function AdminApprofondimentiPage() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-[#1a3a5c]">Approfondimenti</h2>
+        <h2 className="text-2xl font-bold text-[#1a3a5c]">{storico ? "Approfondimenti" : "News"}</h2>
         <Link
           href="/admin/approfondimenti/new"
           className="inline-flex items-center gap-2 bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700 transition-colors text-sm font-medium"
@@ -341,7 +343,7 @@ export default function AdminApprofondimentiPage() {
             {!loading && (!data || data.items.length === 0) && (
               <tr>
                 <td colSpan={5} className="px-4 py-8 text-center text-neutral-400">
-                  {statusFilter ? `Nessun approfondimento con stato "${STATUS_BADGE[statusFilter]?.label ?? statusFilter}"` : "Nessun approfondimento trovato"}
+                  {statusFilter ? `Nessun approfondimento con stato "${STATUS_BADGE[statusFilter]?.label ?? statusFilter}"` : storico ? "Nessun approfondimento trovato" : "Nessuna news"}
                 </td>
               </tr>
             )}

@@ -668,7 +668,8 @@ export function EventoEditor({ slug }: { slug?: string }) {
         )}
       </div>
 
-      {storico && (<>
+      {/* I relatori servono a ogni sito: anche un consigliere organizza convegni e incontri. */}
+      {(<>
       {/* ── Relatori (autocomplete + crea nuovo) ── */}
       <div>
         <label className="block text-sm font-semibold text-neutral-700 mb-1">Relatori</label>

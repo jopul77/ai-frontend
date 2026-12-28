@@ -53,12 +53,13 @@ export default function AdminDashboard() {
   }, []);
 
   const cards = [
-    { label: "Eventi", count: stats.eventi, href: "/admin/eventi", color: "bg-blue-500" },
-    { label: "Approfondimenti", count: stats.approfondimenti, href: "/admin/approfondimenti", color: "bg-emerald-500" },
+    { label: storico ? "Eventi" : "Attività", count: stats.eventi, href: "/admin/eventi", color: "bg-blue-500" },
+    { label: storico ? "Approfondimenti" : "News", count: stats.approfondimenti, href: "/admin/approfondimenti", color: "bg-emerald-500" },
     { label: "Post", count: stats.posts, href: "/admin/posts", color: "bg-orange-500" },
     { label: "Pagine del sito", count: pagineDelSito(storico).length, href: "/admin/pagine", color: "bg-violet-500" },
     { label: "Relatori", count: stats.relatori, href: "/admin/relatori", color: "bg-cyan-500" },
-  ];
+    // Sul sito del consigliere non ci sono post: le schede mostrano solo ciò che esiste.
+  ].filter((c) => storico || c.label !== "Post");
 
   return (
     <div>
@@ -135,7 +136,7 @@ export default function AdminDashboard() {
           <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
           </svg>
-          Nuovo evento
+          {storico ? "Nuovo evento" : "Nuova attività"}
         </Link>
         <Link
           href="/admin/approfondimenti/new"
@@ -144,7 +145,7 @@ export default function AdminDashboard() {
           <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
           </svg>
-          Nuovo approfondimento
+          {storico ? "Nuovo approfondimento" : "Nuova news"}
         </Link>
         <Link
           href="/admin/posts/new"

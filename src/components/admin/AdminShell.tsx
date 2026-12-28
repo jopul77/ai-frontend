@@ -238,7 +238,6 @@ const SOLO_SITO_STORICO = new Set([
   "/admin/eventi-esterni",
   "/admin/posts",
   "/admin/home-blocks",
-  "/admin/relatori",
   "/admin/autori",
   "/admin/youtube",
 ]);

@@ -578,3 +578,37 @@ html.tc-lock {background:#0F2140}
   .tema-consigliere, .tema-consigliere .sec, .tema-consigliere .hero { background: #fff !important; color: #000 !important; }
   .tema-consigliere a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 11px; }
 }
+
+/* Ricerca e filtro sopra gli elenchi (attivita' e news), nel pannello e nelle pagine */
+.tema-consigliere .filtro .comandi { display: grid; gap: 12px; margin: 22px 0 6px; }
+.tema-consigliere .filtro label { color: var(--navy); font-size: 13px; letter-spacing: .08em; }
+.tema-consigliere .filtro input[type="search"] {
+  width: 100%; max-width: 34rem; min-height: 48px; padding: 12px 18px; font-size: 17px;
+  color: var(--ink); background: #fff; border: 2px solid var(--line); border-radius: 999px;
+}
+.tema-consigliere .filtro input[type="search"]::placeholder { color: #6b7a93; }
+.tema-consigliere .filtro input[type="search"]:focus { border-color: var(--cob); }
+.tema-consigliere .filtro .tipi { display: flex; flex-wrap: wrap; gap: 10px; }
+.tema-consigliere .filtro .tipi button {
+  min-height: 44px; padding: 9px 18px; border-radius: 999px; border: 2px solid var(--line); background: #fff;
+  color: var(--navy); font: 600 15px var(--font-tema-testo), Poppins, sans-serif; cursor: pointer;
+}
+.tema-consigliere .filtro .tipi button:hover { border-color: var(--cob); }
+.tema-consigliere .filtro .tipi button[aria-pressed="true"] { background: var(--cob); border-color: var(--cob); color: #fff; }
+.tema-consigliere .filtro .esito { min-height: 1.4em; margin: 6px 0 4px; font-size: 15px; color: var(--mut); }
+.tema-consigliere .filtro [hidden] { display: none !important; }
+.tema-consigliere .filtro .altre, .tema-consigliere .filtro .svuota {
+  min-height: 44px; padding: 10px 20px; border-radius: 999px; border: 2px solid var(--cob); background: #fff;
+  color: var(--cob); font: 600 16px var(--font-tema-testo), Poppins, sans-serif; cursor: pointer;
+}
+.tema-consigliere .filtro .altre { display: block; width: 100%; margin-top: 16px; }
+.tema-consigliere .filtro .altre:hover, .tema-consigliere .filtro .svuota:hover { background: var(--cob); color: #fff; }
+
+/* relatori di un'attivita' */
+.tema-consigliere .relatori { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; max-width: 46rem; }
+.tema-consigliere .relatori li { display: grid; grid-template-columns: 72px 1fr; gap: 16px; align-items: start; }
+.tema-consigliere .relatori img, .tema-consigliere .relatori .sigla { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; object-position: 50% 15%; }
+.tema-consigliere .relatori .sigla { display: grid; place-items: center; background: var(--soft); color: var(--cob); font-weight: 700; font-size: 28px; }
+.tema-consigliere .relatori strong { font-size: 19px; color: var(--navy); }
+.tema-consigliere .relatori p { margin: 4px 0 0; color: var(--mut); font-size: 16px; line-height: 1.55; }
+.tema-consigliere .row .con { margin: 8px 0 0; font-size: 15px; font-weight: 600; color: var(--cob); }

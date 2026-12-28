@@ -1,3 +1,5 @@
+import { Filtro } from "./Filtro";
+import { tipoAttivita } from "@/lib/tipo-attivita";
 import { Amici, amiciDi } from "./Amici";
 import { api } from "@/lib/api";
 import type { ApprofondimentoDto, PageDto } from "@/lib/api";
@@ -31,8 +33,30 @@ import { aperturaDi, riquadri } from "./PagineCms";
  * contatti del pannello, /#contatti porta alla sezione in fondo alla home.
  */
 
-/** Quante voci mostrare in ogni scheda del pannello. */
+/** Quante voci mostrare in ogni scheda del pannello prima di "Mostra tutte". */
 const QUANTE_VOCI = 12;
+/** Quante news si caricano nel pannello: la ricerca lavora su queste. */
+const NEWS_NEL_PANNELLO = 60;
+
+/** Categorie presenti fra le news caricate. */
+function categorieDelleNews(news: VoceNews[]): string[] {
+  const out: string[] = [];
+  for (const n of news) {
+    if (n.tipo !== "articolo") continue;
+    for (const c of n.news.categories ?? []) if (!out.includes(c.name)) out.push(c.name);
+  }
+  return out;
+}
+
+/** Tipi presenti fra le voci, nell'ordine in cui compaiono. */
+function tipiDelleVoci(voci: VoceAttivita[]): string[] {
+  const out: string[] = [];
+  for (const v of voci) {
+    const t = v.tipo === "attivita" ? tipoAttivita(v.attivita) : "In Consiglio";
+    if (!out.includes(t)) out.push(t);
+  }
+  return out;
+}
 
 async function pagina(slug: string): Promise<PageDto | null> {
   try {
@@ -45,12 +69,12 @@ async function pagina(slug: string): Promise<PageDto | null> {
 async function ultimeNews(): Promise<VoceNews[]> {
   let articoli: ApprofondimentoDto[] = [];
   try {
-    articoli = (await api.approfondimenti.list({ size: QUANTE_VOCI })).items ?? [];
+    articoli = (await api.approfondimenti.list({ size: NEWS_NEL_PANNELLO })).items ?? [];
   } catch {
     // backend non raggiungibile: restano le voci della rassegna
   }
   // Le voci di rassegna pubblicate diventano news del CMS: stanno già fra gli articoli.
-  return unisciNews(articoli, []).slice(0, QUANTE_VOCI);
+  return unisciNews(articoli, []).slice(0, NEWS_NEL_PANNELLO);
 }
 
 export async function ConsigliereHome({ site }: Readonly<{ site: SiteProfile }>) {
@@ -90,17 +114,13 @@ export async function ConsigliereHome({ site }: Readonly<{ site: SiteProfile }>)
           <p className="eyebrow">Attività</p>
           <h2>In aula e fuori</h2>
           {attivita.length > 0 ? (
-            <ElencoVoci voci={attivita.slice(0, QUANTE_VOCI)} />
+            <Filtro nome="attività" tipi={tipiDelleVoci(attivita)} iniziali={QUANTE_VOCI}>
+              <ElencoVoci voci={attivita} />
+            </Filtro>
           ) : (
             <p className="vuoto">Le attività compariranno qui appena pubblicate.</p>
           )}
           <p className="more">
-            {attivita.length > QUANTE_VOCI && (
-              <>
-                <a href="/eventi">Tutte le attività</a>
-                {" · "}
-              </>
-            )}
             Vuoi saperne di più? <a href="#contatto">Contattami</a>
           </p>
         </>
@@ -117,6 +137,7 @@ export async function ConsigliereHome({ site }: Readonly<{ site: SiteProfile }>)
           <p className="eyebrow">News</p>
           <h2>Notizie, eventi e il mio commento</h2>
           {news.length > 0 ? (
+            <Filtro nome="notizie" tipi={categorieDelleNews(news)} iniziali={QUANTE_VOCI}>
             <div className="pstack">
               {news.map((n) =>
                 n.tipo === "articolo" ? (
@@ -126,10 +147,11 @@ export async function ConsigliereHome({ site }: Readonly<{ site: SiteProfile }>)
                 ),
               )}
             </div>
+            </Filtro>
           ) : (
             <p className="vuoto">Le notizie compariranno qui appena pubblicate.</p>
           )}
-          {news.length >= QUANTE_VOCI && (
+          {news.length >= NEWS_NEL_PANNELLO && (
             <p className="more"><a href="/approfondimenti">Tutte le news</a></p>
           )}
         </>

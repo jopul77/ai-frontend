@@ -1,3 +1,5 @@
+import { Filtro } from "./Filtro";
+import { tipoAttivita } from "@/lib/tipo-attivita";
 import { api } from "@/lib/api";
 import type { ApprofondimentoDto, EventoDto } from "@/lib/api";
 import type { SiteProfile } from "@/lib/site";
@@ -12,7 +14,7 @@ import {
   paragrafi,
   riassunto,
 } from "./Carte";
-import { MediaAttivita } from "./Media";
+import { MediaAttivita, RelatoriAttivita } from "./Media";
 import { ElencoVoci, LinkInterventi, dataSeduta, frammentiPubblicati, titoloDaPunto, vociAttivita } from "./Consiglio";
 
 /**
@@ -26,106 +28,63 @@ function nomeProprio(site: SiteProfile): string {
   return (site.name || "").split(" ")[0] || "me";
 }
 
-function Paginazione({ base, pagina, pagine }: Readonly<{ base: string; pagina: number; pagine: number }>) {
-  if (pagine <= 1) return null;
-  return (
-    <nav className="pager" aria-label="Pagine">
-      {pagina > 0 ? (
-        <a className="btn solid" href={pagina === 1 ? base : `${base}${base.includes("?") ? "&" : "?"}page=${pagina - 1}`}>← Più recenti</a>
-      ) : <span />}
-      <span>Pagina {pagina + 1} di {pagine}</span>
-      {pagina + 1 < pagine ? (
-        <a className="btn solid" href={`${base}${base.includes("?") ? "&" : "?"}page=${pagina + 1}`}>Meno recenti →</a>
-      ) : <span />}
-    </nav>
-  );
-}
-
 /* ── Elenchi ───────────────────────────────────────────────── */
 
 export async function ElencoAttivita({ pagina }: Readonly<{ pagina: number }>) {
   // Attività e interventi in Consiglio stanno in un elenco solo: si uniscono e
   // si impaginano qui.
-  const tutte = await vociAttivita();
-  const pagine = Math.ceil(tutte.length / PER_PAGINA);
-  const voci = tutte.slice(pagina * PER_PAGINA, (pagina + 1) * PER_PAGINA);
+  const voci = await vociAttivita();
+  // Tutte le voci stanno nella pagina: ricerca e filtro per tipo lavorano sull'elenco intero.
+  void pagina;
+  const tipi: string[] = [];
+  for (const v of voci) {
+    const t = v.tipo === "attivita" ? tipoAttivita(v.attivita) : "In Consiglio";
+    if (!tipi.includes(t)) tipi.push(t);
+  }
   return (
     <section className="sec interna">
       <div className="wrap">
         <p className="eyebrow">Attività</p>
         <h1>In aula e fuori</h1>
         {voci.length > 0 ? (
-          <ElencoVoci voci={voci} />
+          <Filtro nome="attività" tipi={tipi} iniziali={PER_PAGINA}>
+            <ElencoVoci voci={voci} />
+          </Filtro>
         ) : (
           <p className="vuoto">Le attività compariranno qui appena pubblicate.</p>
         )}
-        <Paginazione base="/eventi" pagina={pagina} pagine={pagine} />
       </div>
     </section>
   );
 }
 
-/** Categorie che hanno almeno una notizia pubblicata: solo queste diventano filtri. */
-async function categorieConNews(): Promise<Array<{ slug: string; name: string }>> {
-  try {
-    const tutte = (await api.categories.list()).slice(0, 24);
-    const piene = await Promise.all(
-      tutte.map(async (c) => {
-        try {
-          const r = await api.approfondimenti.list({ page: 0, size: 1, category: c.slug });
-          return (r.items?.length ?? 0) > 0 ? { slug: c.slug, name: c.name } : null;
-        } catch {
-          return null;
-        }
-      }),
-    );
-    return piene.filter((c): c is { slug: string; name: string } => c !== null);
-  } catch {
-    return [];
-  }
-}
+/** Quante news si caricano nella pagina dell'elenco: ricerca e categorie lavorano su queste. */
+const NEWS_IN_ELENCO = 200;
 
-export async function ElencoNews({
-  site,
-  pagina,
-  categoria,
-}: Readonly<{ site: SiteProfile; pagina: number; categoria?: string }>) {
+export async function ElencoNews({ site }: Readonly<{ site: SiteProfile; pagina?: number; categoria?: string }>) {
   let voci: ApprofondimentoDto[] = [];
-  let pagine = 0;
-  const categorie = await categorieConNews();
-  // Una categoria sconosciuta o ormai vuota non filtra: si mostra tutto.
-  const scelta = categoria && categorie.some((c) => c.slug === categoria) ? categoria : undefined;
   try {
-    const res = await api.approfondimenti.list({ page: pagina, size: PER_PAGINA, category: scelta });
-    voci = res.items ?? [];
-    pagine = res.totalPages ?? 0;
+    voci = (await api.approfondimenti.list({ page: 0, size: NEWS_IN_ELENCO })).items ?? [];
   } catch {
     // backend non raggiungibile: si mostra l'elenco vuoto
   }
+  // Solo le categorie che hanno almeno una notizia diventano filtri.
+  const categorie: string[] = [];
+  for (const n of voci) for (const c of n.categories ?? []) if (!categorie.includes(c.name)) categorie.push(c.name);
   return (
     <section className="sec interna">
       <div className="wrap">
         <p className="eyebrow">News</p>
         <h1>Notizie, eventi e il mio commento</h1>
-        {categorie.length > 0 && (
-          <nav className="filtri" aria-label="Filtra per categoria">
-            <a href="/approfondimenti" aria-current={scelta ? undefined : "page"}>Tutte</a>
-            {categorie.map((c) => (
-              <a key={c.slug} href={`/approfondimenti?category=${encodeURIComponent(c.slug)}`}
-                aria-current={scelta === c.slug ? "page" : undefined}>
-                {c.name}
-              </a>
-            ))}
-          </nav>
-        )}
         {voci.length > 0 ? (
-          <div className="pstack">
-            {voci.map((n) => <CartaNews key={n.slug} news={n} nomeProprio={nomeProprio(site)} />)}
-          </div>
+          <Filtro nome="notizie" tipi={categorie} iniziali={PER_PAGINA}>
+            <div className="pstack">
+              {voci.map((n) => <CartaNews key={n.slug} news={n} nomeProprio={nomeProprio(site)} />)}
+            </div>
+          </Filtro>
         ) : (
           <p className="vuoto">Le notizie compariranno qui appena pubblicate.</p>
         )}
-        <Paginazione base={scelta ? `/approfondimenti?category=${encodeURIComponent(scelta)}` : "/approfondimenti"} pagina={pagina} pagine={pagine} />
       </div>
     </section>
   );
@@ -147,6 +106,7 @@ export async function DettaglioAttivita({ attivita }: Readonly<{ attivita: Event
           {corpo && <div dangerouslySetInnerHTML={{ __html: corpo }} />}
         </div>
         <Allegati attivita={attivita} />
+        <RelatoriAttivita attivita={attivita} />
         <MediaAttivita attivita={attivita} />
 
         {frammenti.length > 0 && (

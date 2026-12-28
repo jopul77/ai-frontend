@@ -71,6 +71,11 @@ export function riassuntoAFrasi(testo: string, max = 260): string {
   return fine > max / 3 ? dentro.slice(0, fine + 1) : riassunto(t, max);
 }
 
+/** Testo in cui la ricerca dell'elenco cerca: minuscolo e senza accenti. */
+export function perRicerca(...parti: Array<string | null | undefined>): string {
+  return parti.filter(Boolean).join(" ").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
+}
+
 /** Indirizzo pubblico del sito, senza barra finale ("" se non configurato). */
 export function baseSito(): string {
   return (process.env.SITE_URL || process.env.AUTH_URL || "").replace(/\/$/, "");
@@ -128,7 +133,7 @@ export function RigaAttivita({
   children?: React.ReactNode;
 }>) {
   return (
-    <article className="row">
+    <article className="row" data-voce="" data-tipi={ambito} data-testo={perRicerca(titolo, testo, ambito, giorno(data))}>
       <time dateTime={data.slice(0, 10)}>{giorno(data)}</time>
       <div>
         <h3>{href ? <a href={href}>{titolo}</a> : titolo}</h3>
@@ -152,6 +157,9 @@ export function CartaAttivita({ attivita }: Readonly<{ attivita: EventoDto }>) {
       testo={anteprima || undefined}
       ambito={tipoAttivita(attivita)}
     >
+      {(attivita.relatori ?? []).length > 0 && (
+        <p className="con">Con {(attivita.relatori ?? []).map((r) => r.nome).join(", ")}</p>
+      )}
       {anteprima.length < intero.length && (
         <p className="files">
           <a className="link" href={`/eventi/${attivita.slug}`} aria-label={`Leggi tutto: ${attivita.titolo}`}>Leggi tutto</a>
@@ -169,7 +177,8 @@ export function CartaNews({
   const commento = riassunto(soloTesto(news.contenuto), 420);
   const indirizzo = news.urlEsterna || `${baseSito()}/approfondimenti/${news.slug}`;
   return (
-    <article className="pcard">
+    <article className="pcard" data-voce="" data-tipi={(news.categories ?? []).map((c) => c.name).join("|")}
+      data-testo={perRicerca(news.titolo, soloTesto(news.contenuto), news.fonte ?? "", (news.categories ?? []).map((c) => c.name).join(" "))}>
       <div className="pa">
         <span className="tag">{[news.fonte, giorno(news.data), ...(news.categories ?? []).map((c) => c.name)].filter(Boolean).join(" · ")}</span>
         <h3>
