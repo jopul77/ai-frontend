@@ -18,6 +18,8 @@ export interface Frammento {
   testo: string | null;
   linkUrl: string | null;
   eventoId: string | null;
+  /** Titolo, descrizione e citazione letterale proposti dall'IA e rivisti dalla redazione. */
+  sintesi?: { titolo: string; descrizione: string; citazione: string | null } | null;
 }
 
 /** Più frammenti dello stesso punto, nella stessa seduta, sono una voce sola. */
@@ -26,6 +28,8 @@ export interface InterventoConsiglio {
   data: string;
   titolo: string;
   estratto: string;
+  /** Passo letterale della trascrizione, se disponibile. */
+  citazione: string | null;
   frammenti: Frammento[];
 }
 
@@ -33,7 +37,7 @@ export type VoceAttivita =
   | { tipo: "attivita"; data: string; attivita: EventoDto }
   | { tipo: "consiglio"; data: string; intervento: InterventoConsiglio };
 
-function radiceApi(): string | null {
+export function radiceApi(): string | null {
   const base = (process.env.API_URL_SERVER || process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
   if (!base) return null;
   return /\/api$/.test(base) ? base : `${base}/api`;
@@ -113,8 +117,20 @@ export function raggruppa(frammenti: Frammento[]): InterventoConsiglio[] {
         data: dataSeduta(f.sedutaData),
         titolo: titoloDaPunto(f.puntoOdg),
         estratto: riassunto(f.testo ?? "", 260),
+        citazione: null,
         frammenti: [f],
       });
+    }
+  }
+  // Con la sintesi, titolo e descrizione vengono dall'intervento più lungo che ne ha una.
+  for (const g of gruppi.values()) {
+    const conSintesi = g.frammenti
+      .filter((f) => f.sintesi?.titolo)
+      .sort((a, b) => b.endSec - b.startSec - (a.endSec - a.startSec))[0];
+    if (conSintesi?.sintesi) {
+      g.titolo = conSintesi.sintesi.titolo;
+      g.estratto = conSintesi.sintesi.descrizione;
+      g.citazione = conSintesi.sintesi.citazione;
     }
   }
   return [...gruppi.values()];
@@ -165,6 +181,7 @@ export function CartaConsiglio({ intervento }: Readonly<{ intervento: Intervento
       testo={intervento.estratto || undefined}
       ambito="In Consiglio"
     >
+      {intervento.citazione && <p className="cit">«{intervento.citazione}»</p>}
       <LinkInterventi frammenti={intervento.frammenti} />
     </RigaAttivita>
   );

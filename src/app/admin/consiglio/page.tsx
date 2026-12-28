@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { InterventiConsiglio } from "@/components/admin/InterventiConsiglio";
 
 /**
  * Estrazione degli interventi dalle sedute del Consiglio: stato dell'ultima
@@ -135,6 +136,8 @@ export default function AdminConsiglioPage() {
           </p>
         )}
       </div>
+
+      <InterventiConsiglio />
     </div>
   );
 }

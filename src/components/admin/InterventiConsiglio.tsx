@@ -1,0 +1,198 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+
+/**
+ * Interventi estratti dalle sedute: titolo, descrizione e citazione proposti
+ * dall'IA si correggono qui. La correzione, con la nota che la spiega, viene
+ * passata all'IA come esempio per le sintesi successive.
+ */
+
+interface Sintesi {
+  titolo: string;
+  descrizione: string;
+  citazione: string | null;
+  titoloIa: string | null;
+  descrizioneIa: string | null;
+  nota: string | null;
+}
+
+interface Frammento {
+  id: string;
+  sedutaData: string | number[] | null;
+  puntoOdg: string | null;
+  testo: string | null;
+  linkUrl: string | null;
+  stato: "PROPOSTO" | "APPROVATO" | "SCARTATO";
+  daVerificare: boolean;
+  sintesi: Sintesi | null;
+}
+
+const BASE = "/api/cms/admin/frammenti-seduta";
+
+function giorno(v: Frammento["sedutaData"]): string {
+  if (!v) return "";
+  const iso = Array.isArray(v) ? `${v[0]}-${String(v[1]).padStart(2, "0")}-${String(v[2]).padStart(2, "0")}` : v;
+  const d = new Date(`${iso}T12:00:00`);
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
+}
+
+async function messaggioDi(r: Response): Promise<string> {
+  const testo = await r.text().catch(() => "");
+  try {
+    const j = JSON.parse(testo) as { message?: string; detail?: string; error?: string };
+    return j.message || j.detail || j.error || `Errore ${r.status}`;
+  } catch {
+    return testo.slice(0, 300) || `Errore ${r.status}`;
+  }
+}
+
+const CAMPO = "mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm font-normal";
+
+function Scheda({ f, onFatto }: Readonly<{ f: Frammento; onFatto: () => void }>) {
+  const [titolo, setTitolo] = useState(f.sintesi?.titolo ?? "");
+  const [descrizione, setDescrizione] = useState(f.sintesi?.descrizione ?? "");
+  const [citazione, setCitazione] = useState(f.sintesi?.citazione ?? "");
+  const [nota, setNota] = useState(f.sintesi?.nota ?? "");
+  const [avviso, setAvviso] = useState<string | null>(null);
+  const [errore, setErrore] = useState<string | null>(null);
+  const [inCorso, setInCorso] = useState(false);
+
+  async function chiama(percorso: string, init: RequestInit, fatto: string) {
+    setErrore(null);
+    setAvviso(null);
+    setInCorso(true);
+    try {
+      const r = await fetch(`${BASE}/${f.id}/${percorso}`, init);
+      if (!r.ok) {
+        setErrore(await messaggioDi(r));
+        return;
+      }
+      setAvviso(fatto);
+      onFatto();
+    } finally {
+      setInCorso(false);
+    }
+  }
+
+  const salva = () =>
+    chiama("sintesi", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ titolo, descrizione, citazione, nota }),
+    }, "Correzione salvata.");
+
+  return (
+    <li className="bg-white rounded-xl border border-neutral-200 p-4 space-y-3">
+      <p className="text-xs text-neutral-500">
+        {giorno(f.sedutaData)} · {f.stato === "APPROVATO" ? "pubblicato" : f.stato === "SCARTATO" ? "scartato" : "da approvare"}
+        {f.daVerificare ? " · trascrizione scarsa, da verificare" : ""}
+        {f.sintesi?.titoloIa || f.sintesi?.descrizioneIa ? " · corretto a mano" : ""}
+      </p>
+      {f.puntoOdg && <p className="text-xs text-neutral-600">{f.puntoOdg}</p>}
+
+      <label className="block text-xs font-semibold text-neutral-600">
+        Titolo
+        <input value={titolo} onChange={(e) => setTitolo(e.target.value)} className={CAMPO} />
+      </label>
+      <label className="block text-xs font-semibold text-neutral-600">
+        Descrizione
+        <textarea value={descrizione} onChange={(e) => setDescrizione(e.target.value)} rows={2} className={CAMPO} />
+      </label>
+      <label className="block text-xs font-semibold text-neutral-600">
+        Citazione (deve essere copiata tale e quale dalla trascrizione qui sotto)
+        <textarea value={citazione} onChange={(e) => setCitazione(e.target.value)} rows={2} className={CAMPO} />
+      </label>
+      <label className="block text-xs font-semibold text-neutral-600">
+        Indicazione per l&apos;IA: perché l&apos;hai corretto (facoltativa)
+        <input value={nota} onChange={(e) => setNota(e.target.value)} className={CAMPO}
+          placeholder="Es. il titolo deve dire la richiesta, non il tipo di atto" />
+      </label>
+
+      {f.testo && (
+        <details className="text-sm text-neutral-700">
+          <summary className="cursor-pointer text-xs font-semibold text-neutral-600">Trascrizione automatica</summary>
+          <p className="mt-2 whitespace-pre-wrap">{f.testo}</p>
+        </details>
+      )}
+
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" disabled={inCorso || !titolo.trim() || !descrizione.trim()} onClick={salva}
+          className="px-4 py-2 rounded-lg bg-[#1a3a5c] text-white text-sm font-semibold disabled:opacity-50">
+          Salva correzione
+        </button>
+        <button type="button" disabled={inCorso}
+          onClick={() => chiama("sintesi/rigenera", { method: "POST" }, "Nuova proposta dell'IA caricata.")}
+          className="px-4 py-2 rounded-lg border border-neutral-300 text-sm text-neutral-700 disabled:opacity-50">
+          Nuova proposta dell&apos;IA
+        </button>
+        {f.stato !== "APPROVATO" && (
+          <button type="button" disabled={inCorso} onClick={() => chiama("approva", { method: "PUT" }, "Pubblicato.")}
+            className="px-4 py-2 rounded-lg border border-[#1a3a5c] text-[#1a3a5c] text-sm font-semibold disabled:opacity-50">
+            Pubblica
+          </button>
+        )}
+        {f.stato !== "SCARTATO" && (
+          <button type="button" disabled={inCorso} onClick={() => chiama("scarta", { method: "PUT" }, "Scartato.")}
+            className="px-4 py-2 rounded-lg text-sm text-neutral-600 underline disabled:opacity-50">
+            Scarta
+          </button>
+        )}
+        {f.linkUrl && (
+          <a href={f.linkUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-[#1a3a5c] underline ml-auto">
+            Guarda il video ↗
+          </a>
+        )}
+      </div>
+      {avviso && <p className="text-sm text-neutral-700" role="status">{avviso}</p>}
+      {errore && <p className="text-sm text-red-600" role="alert">{errore}</p>}
+    </li>
+  );
+}
+
+export function InterventiConsiglio() {
+  const [voci, setVoci] = useState<Frammento[]>([]);
+  const [totale, setTotale] = useState(0);
+  const [errore, setErrore] = useState<string | null>(null);
+
+  const carica = useCallback(async () => {
+    try {
+      const r = await fetch(`${BASE}?size=50`, { cache: "no-store" });
+      if (!r.ok) {
+        setErrore(await messaggioDi(r));
+        return;
+      }
+      const dati = (await r.json()) as { content?: Frammento[]; page?: { totalElements?: number } };
+      setVoci(dati.content ?? []);
+      setTotale(dati.page?.totalElements ?? dati.content?.length ?? 0);
+      setErrore(null);
+    } catch {
+      setErrore("Backend non raggiungibile.");
+    }
+  }, []);
+
+  useEffect(() => {
+    carica();
+  }, [carica]);
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-end justify-between">
+        <h2 className="font-semibold text-[#1a3a5c]">Interventi estratti</h2>
+        <button type="button" onClick={carica} className="text-sm text-neutral-600 underline">Aggiorna</button>
+      </div>
+      {errore && <p className="text-sm text-red-600" role="alert">{errore}</p>}
+      {voci.length === 0 ? (
+        <p className="text-sm text-neutral-500">Ancora nessun intervento.</p>
+      ) : (
+        <>
+          <p className="text-xs text-neutral-500">{totale} interventi{totale > voci.length ? `, mostrati i ${voci.length} più recenti` : ""}</p>
+          <ul className="space-y-3">
+            {/* la chiave cambia con la sintesi: dopo un salvataggio i campi si riallineano */}
+            {voci.map((f) => <Scheda key={`${f.id}-${f.sintesi?.titolo ?? ""}-${f.stato}`} f={f} onFatto={carica} />)}
+          </ul>
+        </>
+      )}
+    </div>
+  );
+}

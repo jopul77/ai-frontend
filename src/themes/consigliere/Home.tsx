@@ -9,6 +9,8 @@ import { CartaNews, paragrafi, primaImmagine } from "./Carte";
 import { ElencoVoci, vociAttivita } from "./Consiglio";
 import type { VoceAttivita } from "./Consiglio";
 import { BloccoContatti } from "./Contatti";
+import { CartaRassegna, rassegnaPubblicata, unisciNews } from "./Rassegna";
+import type { VoceNews } from "./Rassegna";
 import { mottoERuolo } from "./Shell";
 import { aperturaDi, riquadri } from "./PagineCms";
 
@@ -39,12 +41,14 @@ async function pagina(slug: string): Promise<PageDto | null> {
   }
 }
 
-async function ultimeNews(): Promise<ApprofondimentoDto[]> {
+async function ultimeNews(): Promise<VoceNews[]> {
+  let articoli: ApprofondimentoDto[] = [];
   try {
-    return (await api.approfondimenti.list({ size: QUANTE_VOCI })).items ?? [];
+    articoli = (await api.approfondimenti.list({ size: QUANTE_VOCI })).items ?? [];
   } catch {
-    return [];
+    // backend non raggiungibile: restano le voci della rassegna
   }
+  return unisciNews(articoli, await rassegnaPubblicata(QUANTE_VOCI)).slice(0, QUANTE_VOCI);
 }
 
 export async function ConsigliereHome({ site }: Readonly<{ site: SiteProfile }>) {
@@ -110,7 +114,13 @@ export async function ConsigliereHome({ site }: Readonly<{ site: SiteProfile }>)
           <h2>Notizie, eventi e il mio commento</h2>
           {news.length > 0 ? (
             <div className="pstack">
-              {news.map((n) => <CartaNews key={n.slug} news={n} nomeProprio={nomeProprio} />)}
+              {news.map((n) =>
+                n.tipo === "articolo" ? (
+                  <CartaNews key={`a-${n.news.slug}`} news={n.news} nomeProprio={nomeProprio} />
+                ) : (
+                  <CartaRassegna key={`r-${n.voce.id}`} voce={n.voce} nomeProprio={nomeProprio} />
+                ),
+              )}
             </div>
           ) : (
             <p className="vuoto">Le notizie compariranno qui appena pubblicate.</p>

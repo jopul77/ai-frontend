@@ -416,3 +416,5 @@ html.tc-lock {background:#0F2140}
   .tema-consigliere #bio .con-foto .foto { position: static; order: -1; }
   .tema-consigliere .foto { aspect-ratio: 4 / 3; border-radius: 28px; }
 }
+/* citazione letterale di un intervento */
+.tema-consigliere .row .cit { margin: 12px 0 0; padding-left: 16px; border-left: 3px solid var(--sky); font-style: italic; color: var(--ink); }

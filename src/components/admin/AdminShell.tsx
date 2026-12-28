@@ -198,6 +198,16 @@ const NAV: NavItem[] = [
     ),
   },
   {
+    label: "Rassegna stampa",
+    href: "/admin/rassegna",
+    roles: ["admin", "editor"],
+    icon: (
+        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v12a2 2 0 002 2zm0 0a2 2 0 002-2V9h-4M7 8h6M7 12h6M7 16h4" />
+        </svg>
+    ),
+  },
+  {
     label: "Consiglio comunale",
     href: "/admin/consiglio",
     roles: ["admin"],
@@ -234,7 +244,7 @@ const SOLO_SITO_STORICO = new Set([
 ]);
 
 /** Voci che hanno senso solo sugli altri siti. */
-const SOLO_ALTRI_SITI = new Set(["/admin/consiglio"]);
+const SOLO_ALTRI_SITI = new Set(["/admin/consiglio", "/admin/rassegna"]);
 
 /** Nomi delle voci sugli altri siti. */
 const NOMI_ALTRI_SITI: Record<string, string> = {
