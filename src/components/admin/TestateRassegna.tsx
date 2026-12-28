@@ -33,6 +33,7 @@ export function TestateRassegna() {
   const [nome, setNome] = useState("");
   const [url, setUrl] = useState("");
   const [locale, setLocale] = useState(true);
+  const [elenco, setElenco] = useState("");
   const [avviso, setAvviso] = useState<string | null>(null);
   const [errore, setErrore] = useState<string | null>(null);
   const [inCorso, setInCorso] = useState(false);
@@ -61,23 +62,23 @@ export function TestateRassegna() {
     setAvviso(null);
   }
 
+  /** Cerca e legge il feed; restituisce l'indirizzo trovato, oppure null. */
+  async function cerca(indirizzo: string): Promise<{ url: string; notizie: number; titolo: string } | string> {
+    const r = await fetch(`${BASE}/prova?url=${encodeURIComponent(indirizzo)}`, { cache: "no-store" });
+    if (!r.ok) return await messaggioDi(r);
+    const p = (await r.json()) as { url: string; notizie: number; primoTitolo: string | null };
+    if (p.notizie === 0) return "L'indirizzo risponde ma non contiene notizie.";
+    return { url: p.url, notizie: p.notizie, titolo: p.primoTitolo ?? "" };
+  }
+
   async function prova(indirizzo: string) {
     setErrore(null);
     setAvviso(null);
     setInCorso(true);
     try {
-      const r = await fetch(`${BASE}/prova?url=${encodeURIComponent(indirizzo)}`, { cache: "no-store" });
-      if (!r.ok) {
-        setErrore(await messaggioDi(r));
-        return false;
-      }
-      const p = (await r.json()) as { notizie: number; primoTitolo: string | null };
-      if (p.notizie === 0) {
-        setErrore("L'indirizzo risponde ma non contiene notizie: non sembra un feed.");
-        return false;
-      }
-      setAvviso(`Feed valido: ${p.notizie} notizie. La più recente: «${p.primoTitolo ?? ""}»`);
-      return true;
+      const esito = await cerca(indirizzo);
+      if (typeof esito === "string") setErrore(esito);
+      else setAvviso(`Feed valido: ${esito.notizie} notizie. La più recente: «${esito.titolo}»`);
     } finally {
       setInCorso(false);
     }
@@ -87,16 +88,57 @@ export function TestateRassegna() {
     const n = nome.trim();
     const u = url.trim();
     if (!n || !u) return;
-    if (fonti.some((f) => f.url === u)) {
-      setErrore("Questa testata è già in elenco.");
-      return;
+    setErrore(null);
+    setAvviso(null);
+    setInCorso(true);
+    try {
+      // Si aggiunge solo un feed che risponde: basta anche l'indirizzo del sito, il feed si cerca da sé.
+      const esito = await cerca(u);
+      if (typeof esito === "string") {
+        setErrore(esito);
+        return;
+      }
+      if (fonti.some((f) => f.url === esito.url)) {
+        setErrore("Questa testata è già in elenco.");
+        return;
+      }
+      cambia([...fonti, { nome: n, url: esito.url, locale }]);
+      setAvviso(`Aggiunta ${n}: ${esito.notizie} notizie nel feed. Ricorda di salvare l'elenco.`);
+      setNome("");
+      setUrl("");
+      setLocale(true);
+    } finally {
+      setInCorso(false);
     }
-    // Si aggiunge solo un feed che risponde: evita testate che non porterebbero mai nulla.
-    if (!(await prova(u))) return;
-    cambia([...fonti, { nome: n, url: u, locale }]);
-    setNome("");
-    setUrl("");
-    setLocale(true);
+  }
+
+  /** Più testate insieme: una per riga, "Nome|indirizzo"; asterisco davanti al nome = non locale. */
+  async function aggiungiElenco() {
+    const righe = elenco.split("\n").map((r) => r.trim()).filter((r) => r.includes("|"));
+    if (righe.length === 0) return;
+    setErrore(null);
+    setAvviso(null);
+    setInCorso(true);
+    const nuove = [...fonti];
+    const fallite: string[] = [];
+    try {
+      for (const riga of righe) {
+        const grezzo = riga.slice(0, riga.indexOf("|")).trim();
+        const indirizzo = riga.slice(riga.indexOf("|") + 1).trim();
+        const nonLocale = grezzo.startsWith("*");
+        const n = nonLocale ? grezzo.slice(1).trim() : grezzo;
+        setAvviso(`Cerco il feed di ${n}…`);
+        const esito = await cerca(indirizzo);
+        if (typeof esito === "string") fallite.push(n);
+        else if (!nuove.some((f) => f.url === esito.url)) nuove.push({ nome: n, url: esito.url, locale: !nonLocale });
+      }
+      cambia(nuove);
+      setElenco("");
+      setAvviso(`Trovate ${nuove.length - fonti.length} testate su ${righe.length}. Ricorda di salvare l'elenco.`);
+      if (fallite.length > 0) setErrore(`Feed non trovato per: ${fallite.join(", ")}.`);
+    } finally {
+      setInCorso(false);
+    }
   }
 
   async function salva() {
@@ -158,8 +200,8 @@ export function TestateRassegna() {
           <input value={nome} onChange={(e) => setNome(e.target.value)} className={`${CAMPO} block mt-1 w-48`} />
         </label>
         <label className="text-xs font-semibold text-neutral-600 flex-1 min-w-60">
-          Indirizzo del feed RSS
-          <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…/feed/"
+          Indirizzo del sito o del feed RSS
+          <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.testata.it/"
             className={`${CAMPO} block mt-1 w-full`} />
         </label>
         <label className="flex items-center gap-1 text-xs text-neutral-600 pb-2">
@@ -171,6 +213,21 @@ export function TestateRassegna() {
           Prova e aggiungi
         </button>
       </div>
+
+      <details className="mt-4">
+        <summary className="cursor-pointer text-xs font-semibold text-neutral-600">Aggiungi più testate insieme</summary>
+        <textarea
+          value={elenco}
+          onChange={(e) => setElenco(e.target.value)}
+          rows={6}
+          placeholder={"Una per riga: Nome|indirizzo del sito\nAsterisco davanti al nome per una testata non locale"}
+          className={`${CAMPO} mt-2 w-full font-mono text-xs`}
+        />
+        <button type="button" disabled={inCorso || !elenco.trim()} onClick={aggiungiElenco}
+          className="mt-2 px-4 py-2 rounded-lg border border-[#1a3a5c] text-[#1a3a5c] text-sm font-semibold disabled:opacity-50">
+          {inCorso ? "Ricerca in corso…" : "Cerca i feed e aggiungi"}
+        </button>
+      </details>
 
       <p className="mt-3 text-xs text-neutral-500">
         Testata locale: si raccolgono tutte le notizie. Non locale: solo quelle che nominano la città.

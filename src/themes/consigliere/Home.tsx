@@ -9,7 +9,7 @@ import { CartaNews, paragrafi, primaImmagine } from "./Carte";
 import { ElencoVoci, vociAttivita } from "./Consiglio";
 import type { VoceAttivita } from "./Consiglio";
 import { BloccoContatti } from "./Contatti";
-import { CartaRassegna, rassegnaPubblicata, unisciNews } from "./Rassegna";
+import { CartaRassegna, unisciNews } from "./Rassegna";
 import type { VoceNews } from "./Rassegna";
 import { mottoERuolo } from "./Shell";
 import { aperturaDi, riquadri } from "./PagineCms";
@@ -48,7 +48,8 @@ async function ultimeNews(): Promise<VoceNews[]> {
   } catch {
     // backend non raggiungibile: restano le voci della rassegna
   }
-  return unisciNews(articoli, await rassegnaPubblicata(QUANTE_VOCI)).slice(0, QUANTE_VOCI);
+  // Le voci di rassegna pubblicate diventano news del CMS: stanno già fra gli articoli.
+  return unisciNews(articoli, []).slice(0, QUANTE_VOCI);
 }
 
 export async function ConsigliereHome({ site }: Readonly<{ site: SiteProfile }>) {

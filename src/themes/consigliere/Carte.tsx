@@ -132,7 +132,7 @@ export function CartaAttivita({ attivita }: Readonly<{ attivita: EventoDto }>) {
       titolo={attivita.titolo}
       href={`/eventi/${attivita.slug}`}
       testo={attivita.descrizione ? riassunto(soloTesto(attivita.descrizione), 220) : undefined}
-      ambito={ambitoDi(attivita.titolo)}
+      ambito={(attivita.luogo ?? "").toLowerCase().includes("consiglio") ? "In Consiglio" : ambitoDi(attivita.titolo)}
     >
       <Allegati attivita={attivita} />
     </RigaAttivita>

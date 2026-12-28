@@ -181,7 +181,7 @@ export default function AdminRassegnaPage() {
         <div>
           <h1 className="text-2xl font-bold text-[#1a3a5c]">Rassegna stampa</h1>
           <p className="text-sm text-neutral-500 mt-1">
-            Notizie raccolte dalle testate. Quelle pubblicate compaiono tra le News con il commento.
+            Notizie raccolte dalle testate. Quelle che pubblichi diventano News del sito, con il tuo commento.
           </p>
         </div>
         <button type="button" disabled={raccolta?.inCorso} onClick={raccogli}

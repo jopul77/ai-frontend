@@ -25,6 +25,8 @@ interface Frammento {
   linkUrl: string | null;
   stato: "PROPOSTO" | "APPROVATO" | "SCARTATO";
   daVerificare: boolean;
+  /** Attività del sito a cui l'intervento è collegato. */
+  eventoId: string | null;
   sintesi: Sintesi | null;
 }
 
@@ -85,7 +87,8 @@ function Scheda({ f, onFatto }: Readonly<{ f: Frammento; onFatto: () => void }>)
   return (
     <li className="bg-white rounded-xl border border-neutral-200 p-4 space-y-3">
       <p className="text-xs text-neutral-500">
-        {giorno(f.sedutaData)} · {f.stato === "APPROVATO" ? "pubblicato" : f.stato === "SCARTATO" ? "scartato" : "da approvare"}
+        {giorno(f.sedutaData)} ·{" "}
+        {f.stato === "SCARTATO" ? "scartato" : f.stato === "APPROVATO" && f.eventoId ? "in Attività" : f.stato === "APPROVATO" ? "approvato, non ancora in Attività" : "da approvare"}
         {f.daVerificare ? " · trascrizione scarsa, da verificare" : ""}
         {f.sintesi?.titoloIa || f.sintesi?.descrizioneIa ? " · corretto a mano" : ""}
       </p>
@@ -126,10 +129,11 @@ function Scheda({ f, onFatto }: Readonly<{ f: Frammento; onFatto: () => void }>)
           className="px-4 py-2 rounded-lg border border-neutral-300 text-sm text-neutral-700 disabled:opacity-50">
           Nuova proposta dell&apos;IA
         </button>
-        {f.stato !== "APPROVATO" && (
-          <button type="button" disabled={inCorso} onClick={() => chiama("approva", { method: "PUT" }, "Pubblicato.")}
+        {(f.stato !== "APPROVATO" || !f.eventoId) && (
+          <button type="button" disabled={inCorso}
+            onClick={() => chiama("approva", { method: "PUT" }, "Approvato: ora è fra le Attività.")}
             className="px-4 py-2 rounded-lg border border-[#1a3a5c] text-[#1a3a5c] text-sm font-semibold disabled:opacity-50">
-            Pubblica
+            Approva e porta in Attività
           </button>
         )}
         {f.stato !== "SCARTATO" && (
@@ -189,7 +193,7 @@ export function InterventiConsiglio() {
           <p className="text-xs text-neutral-500">{totale} interventi{totale > voci.length ? `, mostrati i ${voci.length} più recenti` : ""}</p>
           <ul className="space-y-3">
             {/* la chiave cambia con la sintesi: dopo un salvataggio i campi si riallineano */}
-            {voci.map((f) => <Scheda key={`${f.id}-${f.sintesi?.titolo ?? ""}-${f.stato}`} f={f} onFatto={carica} />)}
+            {voci.map((f) => <Scheda key={`${f.id}-${f.sintesi?.titolo ?? ""}-${f.stato}-${f.eventoId ?? ""}`} f={f} onFatto={carica} />)}
           </ul>
         </>
       )}
