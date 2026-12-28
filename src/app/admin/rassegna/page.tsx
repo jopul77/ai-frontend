@@ -129,17 +129,43 @@ function Riga({ voce, onFatto }: Readonly<{ voce: Voce; onFatto: () => void }>) 
   );
 }
 
+/** Quante notizie si caricano per volta. */
+const PASSO = 50;
+
+/** Giorno del calendario locale, nel formato dei campi data. */
+function giornoLocale(d: Date): string {
+  const due = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${due(d.getMonth() + 1)}-${due(d.getDate())}`;
+}
+
 export default function AdminRassegnaPage() {
   const [scheda, setScheda] = useState<StatoVoce>("NUOVA");
   const [voci, setVoci] = useState<Voce[]>([]);
   const [totale, setTotale] = useState(0);
   const [raccolta, setRaccolta] = useState<StatoRaccolta | null>(null);
   const [errore, setErrore] = useState<string | null>(null);
+  const [quante, setQuante] = useState(PASSO);
+  const [testata, setTestata] = useState("");
+  const [dal, setDal] = useState("");
+  const [al, setAl] = useState("");
+  const [testate, setTestate] = useState<string[]>([]);
+  const filtrata = testata !== "" || dal !== "" || al !== "";
+
+  useEffect(() => {
+    fetch(`${BASE}/fonti`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((f: Array<{ nome?: string }>) => setTestate(f.map((x) => x.nome ?? "").filter(Boolean)))
+      .catch(() => setTestate([]));
+  }, []);
 
   const carica = useCallback(async () => {
     try {
+      const filtri = new URLSearchParams({ stato: scheda, size: String(quante) });
+      if (testata) filtri.set("fonte", testata);
+      if (dal) filtri.set("dal", dal);
+      if (al) filtri.set("al", al);
       const [r, s] = await Promise.all([
-        fetch(`${BASE}?stato=${scheda}&size=50`, { cache: "no-store" }),
+        fetch(`${BASE}?${filtri.toString()}`, { cache: "no-store" }),
         fetch(`${BASE}/sync`, { cache: "no-store" }),
       ]);
       if (!r.ok) {
@@ -154,7 +180,7 @@ export default function AdminRassegnaPage() {
     } catch {
       setErrore("Backend non raggiungibile.");
     }
-  }, [scheda]);
+  }, [scheda, quante, testata, dal, al]);
 
   useEffect(() => {
     carica();
@@ -203,21 +229,58 @@ export default function AdminRassegnaPage() {
       <div className="flex gap-2" role="tablist">
         {SCHEDE.map((s) => (
           <button key={s.stato} type="button" role="tab" aria-selected={scheda === s.stato}
-            onClick={() => setScheda(s.stato)}
+            onClick={() => { setQuante(PASSO); setScheda(s.stato); }}
             className={`px-4 py-2 rounded-full text-sm font-semibold ${scheda === s.stato ? "bg-[#1a3a5c] text-white" : "bg-white border border-neutral-300 text-neutral-700"}`}>
             {s.etichetta}
           </button>
         ))}
       </div>
 
+      <div className="flex flex-wrap items-end gap-3 rounded-xl border border-neutral-200 bg-white p-4">
+        <label className="text-xs font-semibold text-neutral-600">
+          Testata
+          <select value={testata} onChange={(e) => { setQuante(PASSO); setTestata(e.target.value); }}
+            className="mt-1 block rounded-lg border border-neutral-300 px-3 py-2 text-sm font-normal text-neutral-800">
+            <option value="">Tutte</option>
+            {testate.map((t) => <option key={t} value={t}>{t}</option>)}
+          </select>
+        </label>
+        <label className="text-xs font-semibold text-neutral-600">
+          Dal giorno
+          <input type="date" value={dal} max={al || undefined} onChange={(e) => { setQuante(PASSO); setDal(e.target.value); }}
+            className="mt-1 block rounded-lg border border-neutral-300 px-3 py-2 text-sm font-normal text-neutral-800" />
+        </label>
+        <label className="text-xs font-semibold text-neutral-600">
+          Al giorno
+          <input type="date" value={al} min={dal || undefined} onChange={(e) => { setQuante(PASSO); setAl(e.target.value); }}
+            className="mt-1 block rounded-lg border border-neutral-300 px-3 py-2 text-sm font-normal text-neutral-800" />
+        </label>
+        <button type="button" onClick={() => { const oggi = giornoLocale(new Date()); setQuante(PASSO); setDal(oggi); setAl(oggi); }}
+          className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50">
+          Solo oggi
+        </button>
+        {filtrata && (
+          <button type="button" onClick={() => { setQuante(PASSO); setTestata(""); setDal(""); setAl(""); }}
+            className="px-1 py-2 text-sm text-neutral-600 underline">
+            Togli i filtri
+          </button>
+        )}
+      </div>
+
       {voci.length === 0 ? (
-        <p className="text-sm text-neutral-500">Nessuna notizia in questo elenco.</p>
+        <p className="text-sm text-neutral-500">{filtrata ? "Nessuna notizia con questi filtri." : "Nessuna notizia in questo elenco."}</p>
       ) : (
         <>
           <p className="text-xs text-neutral-500">{totale} notizie{totale > voci.length ? `, mostrate le prime ${voci.length}` : ""}</p>
           <ul className="space-y-3">
             {voci.map((v) => <Riga key={v.id} voce={v} onFatto={carica} />)}
           </ul>
+          {totale > voci.length && (
+            <button type="button" onClick={() => setQuante((n) => n + PASSO)}
+              className="w-full rounded-lg border border-neutral-300 py-2 text-sm font-medium text-[#1a3a5c] hover:bg-neutral-50">
+              Mostra altre {Math.min(PASSO, totale - voci.length)} (ne restano {totale - voci.length})
+            </button>
+          )}
         </>
       )}
     </div>

@@ -180,14 +180,19 @@ function Scheda({ f, onFatto }: Readonly<{ f: Frammento; onFatto: () => void }>)
   );
 }
 
+/** Quanti interventi si caricano per volta. */
+const PASSO = 50;
+
 export function InterventiConsiglio() {
   const [voci, setVoci] = useState<Frammento[]>([]);
   const [totale, setTotale] = useState(0);
   const [errore, setErrore] = useState<string | null>(null);
+  const [quanti, setQuanti] = useState(PASSO);
+  const [filtro, setFiltro] = useState<"" | "PROPOSTO" | "APPROVATO" | "SCARTATO">("");
 
   const carica = useCallback(async () => {
     try {
-      const r = await fetch(`${BASE}?size=50`, { cache: "no-store" });
+      const r = await fetch(`${BASE}?size=${quanti}${filtro ? `&stato=${filtro}` : ""}`, { cache: "no-store" });
       if (!r.ok) {
         setErrore(await messaggioDi(r));
         return;
@@ -199,11 +204,18 @@ export function InterventiConsiglio() {
     } catch {
       setErrore("Backend non raggiungibile.");
     }
-  }, []);
+  }, [quanti, filtro]);
 
   useEffect(() => {
     carica();
   }, [carica]);
+
+  const filtri: Array<{ valore: typeof filtro; nome: string }> = [
+    { valore: "", nome: "Tutti" },
+    { valore: "PROPOSTO", nome: "Da approvare" },
+    { valore: "APPROVATO", nome: "Approvati" },
+    { valore: "SCARTATO", nome: "Scartati" },
+  ];
 
   return (
     <div className="space-y-3">
@@ -211,15 +223,37 @@ export function InterventiConsiglio() {
         <h2 className="font-semibold text-[#1a3a5c]">Interventi estratti</h2>
         <button type="button" onClick={carica} className="text-sm text-neutral-600 underline">Aggiorna</button>
       </div>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Filtra per stato">
+        {filtri.map((x) => (
+          <button
+            key={x.nome}
+            type="button"
+            aria-pressed={filtro === x.valore}
+            onClick={() => { setQuanti(PASSO); setFiltro(x.valore); }}
+            className={`rounded-full border px-3 py-1 text-sm ${filtro === x.valore ? "border-[#1a3a5c] bg-[#1a3a5c] text-white" : "border-neutral-300 text-neutral-700 hover:bg-neutral-50"}`}
+          >
+            {x.nome}
+          </button>
+        ))}
+      </div>
       {errore && <p className="text-sm text-red-600" role="alert">{errore}</p>}
       {voci.length === 0 ? (
-        <p className="text-sm text-neutral-500">Ancora nessun intervento.</p>
+        <p className="text-sm text-neutral-500">{filtro ? "Nessun intervento in questo stato." : "Ancora nessun intervento."}</p>
       ) : (
         <>
           <p className="text-xs text-neutral-500">{totale} interventi{totale > voci.length ? `, mostrati i ${voci.length} più recenti` : ""}</p>
           <ul className="space-y-3">
             {voci.map((f) => <Scheda key={f.id} f={f} onFatto={carica} />)}
           </ul>
+          {totale > voci.length && (
+            <button
+              type="button"
+              onClick={() => setQuanti((n) => n + PASSO)}
+              className="w-full rounded-lg border border-neutral-300 py-2 text-sm font-medium text-[#1a3a5c] hover:bg-neutral-50"
+            >
+              Mostra altri {Math.min(PASSO, totale - voci.length)} (ne restano {totale - voci.length})
+            </button>
+          )}
         </>
       )}
     </div>
