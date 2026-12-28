@@ -11,6 +11,7 @@ import {
 } from "@/components/admin/builder/types";
 import { PageRenderer } from "@/components/PageRenderer";
 import { api, type EventoInput, type RelatoreDto, type EventoDto } from "@/lib/api";
+import { useSitoAdmin } from "@/components/admin/SitoAdmin";
 import { makeImagesResponsive } from "@/lib/sanitize-html";
 import { SocialPublishButtons } from "@/components/admin/SocialPublishButtons";
 
@@ -75,6 +76,8 @@ function addHours(hhmm: string, hours: number): string {
 }
 
 export function EventoEditor({ slug }: { slug?: string }) {
+  // Relatori, opzioni della pagina di dettaglio e "da non perdere" sono del sito storico.
+  const { storico } = useSitoAdmin();
   const router = useRouter();
   const [form, setForm] = useState<EventoForm>(EMPTY);
   const [relatori, setRelatori] = useState<RelatoreDto[]>([]);
@@ -585,6 +588,7 @@ export function EventoEditor({ slug }: { slug?: string }) {
         )}
       </div>
 
+      {storico && (<>
       {/* ── Relatori (autocomplete + crea nuovo) ── */}
       <div>
         <label className="block text-sm font-semibold text-neutral-700 mb-1">Relatori</label>
@@ -662,6 +666,7 @@ export function EventoEditor({ slug }: { slug?: string }) {
           )}
         </div>
       </div>
+      </>)}
 
       {/* Video + Link */}
       <div className="grid sm:grid-cols-2 gap-4">
@@ -764,6 +769,7 @@ export function EventoEditor({ slug }: { slug?: string }) {
         )}
       </div>
 
+      {storico && (<>
       {/* Opzioni di visualizzazione pagina dettaglio */}
       <div className="border-t border-neutral-200 pt-5">
         <h3 className="text-sm font-semibold text-neutral-700 mb-1">🎨 Visualizzazione pagina</h3>
@@ -831,6 +837,7 @@ export function EventoEditor({ slug }: { slug?: string }) {
         />
         <span className="text-sm font-medium text-neutral-700">Da non perdere (in evidenza)</span>
       </label>
+      </>)}
 
       {/* Actions */}
       <div className="flex items-center gap-3 pt-4 border-t border-neutral-200">
@@ -839,7 +846,7 @@ export function EventoEditor({ slug }: { slug?: string }) {
           disabled={saving}
           className="bg-[#1a3a5c] text-white px-6 py-2.5 rounded-lg hover:bg-[#2a5a8c] transition-colors text-sm font-semibold disabled:opacity-50"
         >
-          {saving ? "Salvataggio…" : slug ? "Aggiorna evento" : "Crea evento"}
+          {saving ? "Salvataggio…" : storico ? (slug ? "Aggiorna evento" : "Crea evento") : slug ? "Aggiorna attività" : "Crea attività"}
         </button>
         <button
           type="button"

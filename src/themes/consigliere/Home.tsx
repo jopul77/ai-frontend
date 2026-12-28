@@ -51,10 +51,11 @@ export async function ConsigliereHome({ site }: Readonly<{ site: SiteProfile }>)
   const conAttivita = isModuleEnabled(site, "eventi");
   const conNews = isModuleEnabled(site, "pressSearch") || isModuleEnabled(site, "approfondimenti");
 
-  const [home, chiSono, impegni, attivita, news] = await Promise.all([
+  const [home, chiSono, impegni, contatti, attivita, news] = await Promise.all([
     pagina("homepage"),
     pagina("chi-sono"),
     pagina("impegni"),
+    pagina("contatti"),
     conAttivita ? vociAttivita() : Promise.resolve([] as VoceAttivita[]),
     conNews ? ultimeNews() : Promise.resolve([]),
   ]);
@@ -67,6 +68,10 @@ export async function ConsigliereHome({ site }: Readonly<{ site: SiteProfile }>)
   const intro = paragrafi(home?.content);
   const storia = paragrafi(chiSono?.content);
   const listaRiquadri = riquadri(impegni?.content);
+  // Le foto delle sezioni sono quelle delle aperture delle rispettive pagine.
+  const fotoChiSono = aperturaDi(chiSono?.content)?.immagine || "";
+  const fotoImpegni = aperturaDi(impegni?.content)?.immagine || "";
+  const fotoContatti = aperturaDi(contatti?.content)?.immagine || "";
 
   const schede: SchedaPannello[] = [];
   if (conAttivita) {
@@ -154,16 +159,22 @@ export async function ConsigliereHome({ site }: Readonly<{ site: SiteProfile }>)
 
       {chiSono && (
         <section className="sec soft" id="bio">
-          <div className="wrap">
-            <p className="eyebrow">Chi sono</p>
-            <h2>{chiSono.title}</h2>
-            <div className="story">
-              {storia.map((p) => <p key={p.slice(0, 40)}>{p}</p>)}
+          <div className={fotoChiSono ? "wrap con-foto" : "wrap"}>
+            <div>
+              <p className="eyebrow">Chi sono</p>
+              <h2>{chiSono.title}</h2>
+              <div className="story">
+                {storia.map((p) => <p key={p.slice(0, 40)}>{p}</p>)}
+              </div>
+              <p className="ask">
+                <span>Vuoi darmi una mano?</span>
+                <a className="btn solid" href="#contatti">Scrivimi</a>
+              </p>
             </div>
-            <p className="ask">
-              <span>Vuoi darmi una mano?</span>
-              <a className="btn solid" href="#contatti">Scrivimi</a>
-            </p>
+            {fotoChiSono && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img className="foto" src={fotoChiSono} alt="" loading="lazy" />
+            )}
           </div>
         </section>
       )}
@@ -172,20 +183,26 @@ export async function ConsigliereHome({ site }: Readonly<{ site: SiteProfile }>)
         <section className="sec navy" id="ragioni">
           <div className="wrap">
             <h2>{impegni.title}</h2>
-            <div className="why">
-              {listaRiquadri.map((r) => (
-                <div key={r.titolo}>
-                  <h3>{r.titolo}</h3>
-                  <p>{r.testo}</p>
-                </div>
-              ))}
+            <div className={fotoImpegni ? "con-foto foto-prima" : undefined}>
+              {fotoImpegni && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img className="foto" src={fotoImpegni} alt="" loading="lazy" />
+              )}
+              <div className="why">
+                {listaRiquadri.map((r) => (
+                  <div key={r.titolo}>
+                    <h3>{r.titolo}</h3>
+                    <p>{r.testo}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </section>
       )}
 
       <section className="sec cobalt" id="contatti">
-        <BloccoContatti idPrefisso="home" />
+        <BloccoContatti idPrefisso="home" foto={fotoContatti} />
       </section>
 
       <Pannello schede={schede} />

@@ -198,6 +198,16 @@ const NAV: NavItem[] = [
     ),
   },
   {
+    label: "Consiglio comunale",
+    href: "/admin/consiglio",
+    roles: ["admin"],
+    icon: (
+        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M3 21h18M5 21V10m4 11V10m6 11V10m4 11V10M3 10l9-6 9 6" />
+        </svg>
+    ),
+  },
+  {
     label: "YouTube",
     href: "/admin/youtube",
     roles: ["admin"],
@@ -212,6 +222,25 @@ const NAV: NavItem[] = [
     ),
   },
 ];
+
+/** Voci che hanno senso solo sul sito storico. */
+const SOLO_SITO_STORICO = new Set([
+  "/admin/eventi-esterni",
+  "/admin/posts",
+  "/admin/home-blocks",
+  "/admin/relatori",
+  "/admin/autori",
+  "/admin/youtube",
+]);
+
+/** Voci che hanno senso solo sugli altri siti. */
+const SOLO_ALTRI_SITI = new Set(["/admin/consiglio"]);
+
+/** Nomi delle voci sugli altri siti. */
+const NOMI_ALTRI_SITI: Record<string, string> = {
+  "/admin/eventi": "Attività",
+  "/admin/approfondimenti": "News",
+};
 
 export function AdminShell({
                              user,
@@ -272,7 +301,10 @@ export function AdminShell({
   const filteredNav = NAV.filter((item) => {
     if (!item.roles || item.roles.length === 0) return true;
     return item.roles.some((role) => userRoles.includes(role));
-  });
+  })
+    // Ogni sito vede solo le voci che lo riguardano, con i nomi che usa.
+    .filter((item) => (conLogo ? !SOLO_ALTRI_SITI.has(item.href) : !SOLO_SITO_STORICO.has(item.href)))
+    .map((item) => (conLogo ? item : { ...item, label: NOMI_ALTRI_SITI[item.href] ?? item.label }));
 
   useEffect(() => { setMobileOpen(false); }, [pathname]);
 

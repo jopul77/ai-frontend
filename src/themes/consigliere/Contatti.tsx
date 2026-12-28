@@ -5,7 +5,7 @@
  * L'invio non è ancora collegato al backend: il modulo lo dichiara e il
  * pulsante non spedisce nulla.
  */
-export function BloccoContatti({ idPrefisso }: Readonly<{ idPrefisso: string }>) {
+export function BloccoContatti({ idPrefisso, foto }: Readonly<{ idPrefisso: string; foto?: string }>) {
   return (
     <div className="wrap two">
       <div>
@@ -14,6 +14,10 @@ export function BloccoContatti({ idPrefisso }: Readonly<{ idPrefisso: string }>)
         <p className="sub">
           Un&apos;idea, un problema nel tuo quartiere, una domanda sul Consiglio: leggo tutto e rispondo.
         </p>
+        {foto && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className="foto bassa" src={foto} alt="" loading="lazy" />
+        )}
       </div>
       <form aria-describedby={`${idPrefisso}-nota`}>
         <label>
