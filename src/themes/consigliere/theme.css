@@ -418,3 +418,19 @@ html.tc-lock {background:#0F2140}
 }
 /* citazione letterale di un intervento */
 .tema-consigliere .row .cit { margin: 12px 0 0; padding-left: 16px; border-left: 3px solid var(--sky); font-style: italic; color: var(--ink); }
+
+/* foto di "Chi sono" piu' grande: colonne alla pari */
+@media (min-width: 901px) {
+  .tema-consigliere .con-foto, .tema-consigliere .con-foto.foto-prima { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+
+/* contatti: il modulo occupa tutta l'altezza della colonna di testo e foto */
+@media (min-width: 901px) {
+  .tema-consigliere .two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+  .tema-consigliere .two form { display: flex; flex-direction: column; gap: 26px; background: rgba(255,255,255,.07); border-radius: 36px; padding: 40px; }
+  .tema-consigliere .two form label { font-size: 14px; gap: 8px; }
+  .tema-consigliere .two form label:has(textarea) { flex: 1; display: flex; flex-direction: column; }
+  .tema-consigliere .two form textarea { flex: 1; min-height: 220px; }
+  .tema-consigliere .two form input, .tema-consigliere .two form textarea { font-size: 20px; padding: 16px 18px; }
+  .tema-consigliere .two form .btn { align-self: flex-start; }
+}
