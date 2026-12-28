@@ -1132,7 +1132,9 @@ function dataDaIa(grezza: string | null | undefined): string {
       setError("Impossibile rigenerare il contenuto: questo approfondimento non ha una URL esterna.");
       return;
     }
-    const confirmMsg = form.status === "PUBLISHED"
+    const confirmMsg = !sito.storico
+      ? `L'IA riscrive il testo partendo dall'articolo e lo mette al posto di quello che c'è ora nel riquadro${form.status === "PUBLISHED" ? ": la news è pubblicata, il nuovo testo si vedrà subito sul sito" : ""}. Può volerci fino a un minuto. Procedo?`
+      : form.status === "PUBLISHED"
       ? "Rigenerare il contenuto AI? L'approfondimento è PUBBLICATO: la modifica sarà visibile agli utenti. L'operazione può impiegare 10-30 secondi."
       : "Rigenerare il contenuto AI? L'operazione può impiegare 10-30 secondi. Titolo, autori, data e categoria NON verranno toccati.";
     if (!confirm(confirmMsg)) return;
@@ -1320,15 +1322,21 @@ function dataDaIa(grezza: string | null | undefined): string {
           AI titolo banner immediatamente sopra come suggerimento contestuale,
           poi la textarea auto-espandibile in modo che TUTTO il titolo sia
           sempre leggibile senza scrollbar interna. */}
+      {(regeneratingContenuto || saving || statusChanging) && (
+        <p className="sticky top-2 z-10 flex items-center gap-2 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-sm text-amber-800" role="status">
+          <span className="inline-block h-4 w-4 rounded-full border-2 border-amber-600 border-t-transparent animate-spin" aria-hidden="true" />
+          {regeneratingContenuto ? "L'IA sta scrivendo la nuova proposta: può volerci fino a un minuto…" : saving ? "Salvo le modifiche…" : "Cambio lo stato…"}
+        </p>
+      )}
       {usati.length > 0 && (
         <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800" role="status">
           Suggerimento applicato a: {usati.join(", ")}. Diventa definitivo solo quando salvi, con il pulsante in fondo alla scheda.
         </p>
       )}
-      {aiSuggestion?.titolo && !stessoTesto(aiSuggestion.titolo, form.titolo) && (
+      {aiSuggestion?.titolo && (
         <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 flex items-center justify-between gap-3">
           <div className="text-xs min-w-0"><span className="font-semibold text-purple-700">Titolo AI:</span> <span className="text-purple-600 break-words">{aiSuggestion.titolo}</span></div>
-          <button type="button" onClick={() => usa("titolo", aiSuggestion.titolo!.trim())} className="shrink-0 text-[11px] bg-purple-600 text-white px-2.5 py-1 rounded font-semibold hover:bg-purple-700">Usa</button>
+          {stessoTesto(aiSuggestion.titolo, form.titolo) ? <span className="shrink-0 text-[11px] font-semibold text-neutral-600">già in uso</span> : <button type="button" onClick={() => usa("titolo", aiSuggestion.titolo!.trim())} className="shrink-0 text-[11px] bg-purple-600 text-white px-2.5 py-1 rounded font-semibold hover:bg-purple-700">Usa</button>}
         </div>
       )}
       <div>
@@ -1356,7 +1364,7 @@ function dataDaIa(grezza: string | null | undefined): string {
           {/* Pulsante rigenera contenuto (C9): rifa la pipeline AI sul solo
               campo contenuto. Visibile solo su approfondimenti esistenti con
               URL esterna — senza URL non c'è nulla da rigenerare. */}
-          {sito.storico && approfondimentoId && originalData?.urlEsterna && (
+          {approfondimentoId && originalData?.urlEsterna && (
             <button
               type="button"
               onClick={handleRegenerateContenuto}
@@ -1364,7 +1372,7 @@ function dataDaIa(grezza: string | null | undefined): string {
               title="Rigenera il contenuto (≤ 600 char con citazione verbatim verificata) dalla URL esterna. Non tocca titolo/autori/data."
               className="text-[11px] bg-purple-600 text-white px-2.5 py-1 rounded-md font-semibold hover:bg-purple-700 disabled:opacity-50 transition-colors"
             >
-              {regeneratingContenuto ? "Rigenerazione…" : "Rigenera contenuto"}
+              {regeneratingContenuto ? "L'IA sta scrivendo…" : sito.storico ? "Rigenera contenuto" : "Nuova proposta dell'IA"}
             </button>
           )}
           <div className="flex bg-neutral-100 rounded-lg p-0.5 ml-auto">
@@ -1394,8 +1402,8 @@ function dataDaIa(grezza: string | null | undefined): string {
 
       {/* ── 3) Data, Autori, Fonte (con eventuali AI banner sopra) ── */}
       {(dataIa && dataIa !== form.data.slice(0, 10)) ||
-       (aiSuggestion?.autori && aiSuggestion.autori.length > 0 && !stessoTesto(aiSuggestion.autori.join(", "), form.autori)) ||
-       (aiSuggestion?.fonte && !stessoTesto(aiSuggestion.fonte, form.fonte)) ? (
+       (aiSuggestion?.autori && aiSuggestion.autori.length > 0) ||
+       aiSuggestion?.fonte ? (
         <div className="space-y-2">
           {dataIa && dataIa !== form.data.slice(0, 10) && (
             <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 flex items-center justify-between gap-3">
@@ -1403,16 +1411,16 @@ function dataDaIa(grezza: string | null | undefined): string {
               <button type="button" onClick={() => usa("data", dataIa)} className="shrink-0 text-[11px] bg-purple-600 text-white px-2.5 py-1 rounded font-semibold hover:bg-purple-700">Usa</button>
             </div>
           )}
-          {aiSuggestion?.autori && aiSuggestion.autori.length > 0 && !stessoTesto(aiSuggestion.autori.join(", "), form.autori) && (
+          {aiSuggestion?.autori && aiSuggestion.autori.length > 0 && (
             <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 flex items-center justify-between gap-3">
               <div className="text-xs min-w-0"><span className="font-semibold text-purple-700">Autori AI:</span> <span className="text-purple-600 break-words">{aiSuggestion.autori.join(", ")}</span></div>
-              <button type="button" onClick={() => usa("autori", aiSuggestion.autori!.join(", "))} className="shrink-0 text-[11px] bg-purple-600 text-white px-2.5 py-1 rounded font-semibold hover:bg-purple-700">Usa</button>
+              {stessoTesto(aiSuggestion.autori.join(", "), form.autori) ? <span className="shrink-0 text-[11px] font-semibold text-neutral-600">già in uso</span> : <button type="button" onClick={() => usa("autori", aiSuggestion.autori!.join(", "))} className="shrink-0 text-[11px] bg-purple-600 text-white px-2.5 py-1 rounded font-semibold hover:bg-purple-700">Usa</button>}
             </div>
           )}
-          {aiSuggestion?.fonte && !stessoTesto(aiSuggestion.fonte, form.fonte) && (
+          {aiSuggestion?.fonte && (
             <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 flex items-center justify-between gap-3">
               <div className="text-xs min-w-0"><span className="font-semibold text-purple-700">Fonte AI:</span> <span className="text-purple-600 break-words">{aiSuggestion.fonte}</span></div>
-              <button type="button" onClick={() => usa("fonte", aiSuggestion.fonte!.trim())} className="shrink-0 text-[11px] bg-purple-600 text-white px-2.5 py-1 rounded font-semibold hover:bg-purple-700">Usa</button>
+              {stessoTesto(aiSuggestion.fonte, form.fonte) ? <span className="shrink-0 text-[11px] font-semibold text-neutral-600">già in uso</span> : <button type="button" onClick={() => usa("fonte", aiSuggestion.fonte!.trim())} className="shrink-0 text-[11px] bg-purple-600 text-white px-2.5 py-1 rounded font-semibold hover:bg-purple-700">Usa</button>}
             </div>
           )}
         </div>

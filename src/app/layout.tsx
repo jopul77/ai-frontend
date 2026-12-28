@@ -120,6 +120,12 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: nome, template: `%s — ${nome}` },
     description: site.description || undefined,
     ...(base ? { metadataBase: new URL(base) } : {}),
+    // Icona del tema: senza, il browser ripiega su /favicon.ico, che è del sito storico.
+    icons: {
+      icon: [{ url: "/tema-consigliere/icona.svg", type: "image/svg+xml" }],
+      shortcut: "/tema-consigliere/icona.svg",
+      apple: "/tema-consigliere/icona-180.png",
+    },
     openGraph: { title: nome, description: site.description || undefined, siteName: nome, locale: "it_IT", type: "website" },
   };
 }
