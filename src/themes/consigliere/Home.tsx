@@ -5,11 +5,12 @@ import { isModuleEnabled } from "@/lib/site";
 import { resolveImageUrl } from "@/lib/media-url";
 import { Pannello } from "./Pannello";
 import type { SchedaPannello } from "./Pannello";
-import { CartaNews, htmlDi, paragrafi, primaImmagine } from "./Carte";
+import { CartaNews, paragrafi, primaImmagine } from "./Carte";
 import { ElencoVoci, vociAttivita } from "./Consiglio";
 import type { VoceAttivita } from "./Consiglio";
 import { BloccoContatti } from "./Contatti";
 import { mottoERuolo } from "./Shell";
+import { aperturaDi, riquadri } from "./PagineCms";
 
 /**
  * Home del tema "consigliere": apertura, chi sono, perché mi impegno,
@@ -46,31 +47,6 @@ async function ultimeNews(): Promise<ApprofondimentoDto[]> {
   }
 }
 
-/** Riquadri "impegni": blocchi separati da riga vuota; prima riga = titolo. */
-function riquadri(contenuto: string | null | undefined): { titolo: string; testo: string }[] {
-  const blocchi = htmlDi(contenuto)
-    .replace(/<\/(p|div|h[1-6])>/gi, "\n\n")
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .split(/\n\s*\n/)
-    .map((b) => b.trim())
-    .filter(Boolean);
-  const out: { titolo: string; testo: string }[] = [];
-  for (let i = 0; i < blocchi.length; i++) {
-    const righe = blocchi[i].split("\n").map((r) => r.trim()).filter(Boolean);
-    if (righe.length > 1) {
-      out.push({ titolo: righe[0], testo: righe.slice(1).join(" ") });
-    } else if (i + 1 < blocchi.length) {
-      // titolo e testo in due paragrafi distinti
-      out.push({ titolo: righe[0], testo: blocchi[i + 1].replace(/\n/g, " ") });
-      i++;
-    }
-  }
-  return out.slice(0, 6);
-}
-
 export async function ConsigliereHome({ site }: Readonly<{ site: SiteProfile }>) {
   const conAttivita = isModuleEnabled(site, "eventi");
   const conNews = isModuleEnabled(site, "pressSearch") || isModuleEnabled(site, "approfondimenti");
@@ -86,7 +62,8 @@ export async function ConsigliereHome({ site }: Readonly<{ site: SiteProfile }>)
   const nome = site.name || "Il tuo nome";
   const nomeProprio = nome.split(" ")[0];
   const { ruolo } = mottoERuolo(site);
-  const ritratto = resolveImageUrl(home?.featuredMedia) || primaImmagine(home?.content);
+  const apertura = aperturaDi(home?.content);
+  const ritratto = apertura?.immagine || resolveImageUrl(home?.featuredMedia) || primaImmagine(home?.content);
   const intro = paragrafi(home?.content);
   const storia = paragrafi(chiSono?.content);
   const listaRiquadri = riquadri(impegni?.content);
@@ -153,9 +130,11 @@ export async function ConsigliereHome({ site }: Readonly<{ site: SiteProfile }>)
         <div className="hero-txt">
           <p className="name">{nome}</p>
           {ruolo && <p className="eyebrow">{ruolo}</p>}
-          <h1>{home?.title || "[Titolo di apertura]"}</h1>
+          <h1>{apertura?.titolo || home?.title || "[Titolo di apertura]"}</h1>
           <p className="lead">
-            {intro.length > 0
+            {apertura?.testo
+              ? apertura.testo
+              : intro.length > 0
               ? intro.join(" ")
               : "[Testo di apertura: si scrive nella pagina «homepage» dell'area admin.]"}
           </p>

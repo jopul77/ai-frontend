@@ -66,13 +66,13 @@ export const SITE_PAGES: SitePage[] = [
 
 /**
  * Pagine fisse dei siti con tema "consigliere". Il tema legge da ciascuna il
- * titolo, il testo dei blocchi "Testo" e, per la home, la prima immagine.
+ * titolo e i blocchi Hero (apertura in cima), Testo e Immagine.
  */
 export const PAGINE_CONSIGLIERE: SitePage[] = [
   {
     slug: "homepage",
     title: "Apertura",
-    description: "Titolo = frase d'apertura. Un blocco Testo per l'introduzione, un blocco Immagine per il ritratto",
+    description: "Un blocco Hero: titolo = frase d'apertura, sottotitolo = introduzione, immagine = ritratto",
     route: "/",
     icon: "🏠",
   },

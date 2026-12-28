@@ -1,8 +1,8 @@
 import IubendaPolicyEmbed from "@/components/IubendaPolicyEmbed";
 import type { Metadata } from "next";
 import { contenutoPagina, isTemaStorico, metadatiPagina } from "@/lib/pagine-fisse";
-import { PageRenderer } from "@/components/PageRenderer";
 import { PaginaInPreparazione } from "@/components/PaginaInPreparazione";
+import { PaginaTema } from "@/themes/consigliere/PagineCms";
 
 export const revalidate = 3600;
 
@@ -31,12 +31,7 @@ export default async function CookiePage() {
     if (!content) {
       return <PaginaInPreparazione titolo="Cookie Policy" testo="L'informativa sui cookie di questo sito è in preparazione." />;
     }
-    return (
-      <article className="max-w-4xl mx-auto px-4">
-        <h1 className="text-3xl sm:text-4xl font-bold mb-8 text-center">Cookie Policy</h1>
-        <PageRenderer content={content} />
-      </article>
-    );
+    return <PaginaTema titolo="Cookie Policy" contenuto={content} />;
   }
 
   return (

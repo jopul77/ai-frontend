@@ -383,3 +383,18 @@ html.tc-lock {background:#0F2140}
 .tema-consigliere footer a:hover { text-decoration: underline; }
 .tema-consigliere button:disabled { opacity: .6; cursor: not-allowed; }
 .tema-consigliere .interna .pa h1 { font-size: clamp(24px, 2.8vw, 36px); line-height: 1.2; margin: 8px 0 0; }
+/* pagine del CMS: testo formattato dentro .story */
+.tema-consigliere .story > div > * { margin: 0 0 18px; font-size: 18px; line-height: 1.7; }
+.tema-consigliere .story h2, .tema-consigliere .story h3 { font-size: clamp(22px, 2.4vw, 28px); line-height: 1.25; margin: 34px 0 12px; }
+.tema-consigliere .story ul, .tema-consigliere .story ol { padding-left: 1.3em; }
+.tema-consigliere .story ul { list-style: disc; }
+.tema-consigliere .story ol { list-style: decimal; }
+.tema-consigliere .story li { margin: 0 0 8px; }
+.tema-consigliere .story a { color: var(--cob); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.tema-consigliere .story img { width: 100%; height: auto; border-radius: 28px; margin: 12px 0 26px; }
+.tema-consigliere .sec.navy.interna h1 { color: #fff; margin-bottom: 30px; }
+.tema-consigliere .interna .ask { margin-top: 34px; }
+/* apertura senza immagine: il testo occupa tutta la larghezza */
+.tema-consigliere .hero.senza-img { display: block; }
+.tema-consigliere .hero.senza-img .hero-txt { max-width: 60rem; }
+.tema-consigliere .hero.senza-img { min-height: 0; }

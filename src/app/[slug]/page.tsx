@@ -2,6 +2,8 @@ import { api } from "@/lib/api";
 import { notFound } from "next/navigation";
 import { PageRenderer } from "@/components/PageRenderer";
 import type { Metadata } from "next";
+import { isTemaStorico } from "@/lib/pagine-fisse";
+import { PaginaPerSlug } from "@/themes/consigliere/PagineCms";
 
 export const revalidate = 60;
 
@@ -61,6 +63,11 @@ export default async function PageDetailPage({
     page = await api.pages.bySlug(slug);
   } catch {
     notFound();
+  }
+
+  // Fuori dal sito storico le pagine prendono il formato del tema.
+  if (!(await isTemaStorico())) {
+    return <PaginaPerSlug slug={slug} titolo={page.title} contenuto={page.content} />;
   }
 
   const isHome = slug === HOME_PAGE_SLUG;

@@ -1,6 +1,7 @@
 import { PageRenderer } from "@/components/PageRenderer";
 import type { Metadata } from "next";
-import { contenutoPagina, metadatiPagina } from "@/lib/pagine-fisse";
+import { contenutoPagina, isTemaStorico, metadatiPagina } from "@/lib/pagine-fisse";
+import { PaginaContatti } from "@/themes/consigliere/PagineCms";
 import { PaginaInPreparazione } from "@/components/PaginaInPreparazione";
 
 export const revalidate = 60;
@@ -19,6 +20,7 @@ export function generateMetadata(): Promise<Metadata> {
 export default async function ContattiPage() {
   // Senza una pagina nel CMS i contenuti predefiniti valgono solo per il sito storico.
   const content = await contenutoPagina("contatti");
+  if (!(await isTemaStorico())) return <PaginaContatti contenuto={content} />;
   if (!content) {
     return <PaginaInPreparazione titolo="Contatti" testo="I recapiti saranno pubblicati qui a breve." />;
   }
