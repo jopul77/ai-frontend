@@ -85,6 +85,27 @@ function iniziale(testo: string): string {
  * all'ordine del giorno. La fonte lo scrive in maiuscolo e con la numerazione
  * davanti ("PUNTO AL N° 1 DELL'O.d.G.: INTERPELLANZA ... IN ORDINE A ...").
  */
+/** Nomi che dopo il passaggio al minuscolo devono riavere la maiuscola. */
+const NOMI_NOTI: Array<[RegExp, string]> = [
+  [/\bfratelli d[’']italia\b/g, "Fratelli d’Italia"],
+  [/\bpartito democratico\b/g, "Partito Democratico"],
+  [/\breggio emilia\b/g, "Reggio Emilia"],
+  [/\bitalia\b/g, "Italia"],
+  [/\bemilia[- ]romagna\b/g, "Emilia-Romagna"],
+];
+
+/**
+ * I punti all'ordine del giorno arrivano tutti in maiuscolo: riportati a frase, i nomi propri
+ * perdono l'iniziale. Qui la riprendono quelli noti e tutto ciò che sta fra virgolette, che
+ * negli atti è sempre un nome (“Antonio Panizzi”, “Rita Levi Montalcini”).
+ */
+export function nomiPropri(testo: string): string {
+  let t = testo.replace(/([“"«])([^”"»]{2,60})([”"»])/g, (_m, a: string, dentro: string, c: string) =>
+    a + dentro.replace(/(^|[\s'’-])(\p{L})(?=\p{L}{2})/gu, (_x, s: string, l: string) => s + l.toUpperCase()) + c);
+  for (const [re, con] of NOMI_NOTI) t = t.replace(re, con);
+  return t;
+}
+
 export function titoloDaPunto(punto: string | null): string {
   if (!punto) return "Intervento in Consiglio comunale";
   let testo = punto
@@ -93,7 +114,7 @@ export function titoloDaPunto(punto: string | null): string {
     .replace(/\s+/g, " ")
     .trim();
   if (!testo) return "Intervento in Consiglio comunale";
-  if (testo === testo.toUpperCase()) testo = testo.toLowerCase();
+  if (testo === testo.toUpperCase()) testo = nomiPropri(testo.toLowerCase());
   const tipo = TIPI_ATTO.find((t) => testo.toLowerCase().startsWith(t));
   const taglio = testo.match(PRIMA_DELL_ARGOMENTO);
   if (tipo && taglio && taglio.index !== undefined) {

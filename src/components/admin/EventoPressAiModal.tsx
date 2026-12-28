@@ -13,6 +13,7 @@
  */
 
 import { useEffect, useMemo, useState } from "react";
+import { useSitoAdmin } from "@/components/admin/SitoAdmin";
 import {
   api,
   type EventoMediaItemDto,
@@ -69,6 +70,7 @@ export function EventoPressAiModal({
   onClose,
   onAttached,
 }: EventoPressAiModalProps) {
+  const { storico } = useSitoAdmin();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [aiProvider, setAiProvider] = useState<string | null>(null);
@@ -103,7 +105,8 @@ export function EventoPressAiModal({
       const preSelected = new Set<string>();
       list.forEach((c) => {
         const dup = existingUrls.has(c.url.trim().toLowerCase());
-        if (!dup && c.confidence >= 0.6) preSelected.add(c.url);
+        // Fuori dal sito storico la scelta è di chi rivede: nulla è già spuntato.
+        if (storico && !dup && c.confidence >= 0.6) preSelected.add(c.url);
       });
       setCandidates(list);
       setSelected(preSelected);
@@ -173,7 +176,9 @@ export function EventoPressAiModal({
               <AiProviderBadge provider={aiProvider} />
             </h2>
             <p className="text-xs text-neutral-500 mt-0.5">
-              L&apos;AI cerca articoli pubblicati online relativi a questo evento. Seleziona quelli da allegare.
+              {storico
+                ? "L'AI cerca articoli pubblicati online relativi a questo evento. Seleziona quelli da allegare."
+                : "L'AI cerca, nella rassegna stampa del sito e sul web, articoli sullo stesso fatto. Spunta solo quelli che c'entrano davvero."}
             </p>
           </div>
           <button
@@ -206,7 +211,7 @@ export function EventoPressAiModal({
 
           {!loading && !error && candidates.length === 0 && (
             <div className="text-sm text-neutral-500 italic py-6 text-center">
-              Nessun articolo trovato dall&apos;AI per questo evento.
+              {storico ? "Nessun articolo trovato dall'AI per questo evento." : "Nessun articolo pertinente trovato: meglio nessuna proposta che articoli fuori tema."}
             </div>
           )}
 

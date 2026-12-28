@@ -119,7 +119,7 @@ export async function DettaglioAttivita({ attivita }: Readonly<{ attivita: Event
                 <RigaAttivita
                   key={f.id}
                   data={dataSeduta(f.sedutaData)}
-                  titolo={titoloDaPunto(f.puntoOdg)}
+                  titolo={f.sintesi?.titolo || titoloDaPunto(f.puntoOdg)}
                   testo={f.sintesi?.descrizione || undefined}
                   ambito="In Consiglio"
                 >
