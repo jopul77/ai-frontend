@@ -628,5 +628,7 @@ html.tc-lock {background:#0F2140}
 }
 /* Pulsanti di condivisione affiancati, a capo se non ci stanno. */
 .tema-consigliere .wa { margin-right: 10px; }
-/* "Il commento di ..." nel corsivo della testata: e' la firma di chi commenta. */
-.tema-consigliere .pc .lab { display: block; font-family: var(--font-tema-firma), "Dancing Script", cursive; font-size: 30px; font-weight: 700; line-height: 1.1; letter-spacing: 0; text-transform: none; color: #fff; margin-bottom: 6px; }
+/* "Il commento di ..." e' un occhiello: corsivo della testata, piccolo, piu' chiaro del testo
+   e staccato da un filo, cosi' non si confonde con il commento. */
+.tema-consigliere .pc .lab { display: block; font-family: var(--font-tema-firma), "Dancing Script", cursive; font-size: 21px; font-weight: 700; line-height: 1.1; letter-spacing: .01em; text-transform: none; color: #C9D6EC; margin: 0 0 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,.28); }
+.tema-consigliere .pc .lab + p { margin-top: 0; }
