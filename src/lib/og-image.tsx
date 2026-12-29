@@ -252,3 +252,56 @@ export async function marchioOg(baseUrl: string): Promise<Pick<OgCardProps, "log
   }
   return { logoUrl: `${baseUrl}/logo.png` };
 }
+
+/** Card per una news commentata: in primo piano il commento, sotto la notizia a cui si riferisce. */
+/** Caratteri della card del commento: vanno passati a ImageResponse con i file in public/tema-consigliere/caratteri. */
+export const CARATTERI_COMMENTO = [
+  { name: "Testo", file: "testo-500.ttf", weight: 500 },
+  { name: "Testo", file: "testo-700.ttf", weight: 700 },
+  { name: "Firma", file: "firma.ttf", weight: 700 },
+] as const;
+
+export function ogCommento({
+  commento,
+  autore,
+  notizia,
+  fonte,
+  brand,
+}: {
+  /** Testo del commento, già senza HTML. */
+  commento: string;
+  /** Nome di chi commenta, come compare sul sito ("Mattia"). */
+  autore: string;
+  /** Titolo della notizia commentata. */
+  notizia: string;
+  fonte?: string;
+  /** Nome del sito, in basso. */
+  brand: string;
+}): ReactElement {
+  // Il corpo si adatta alla lunghezza: un commento breve si legge grande, uno lungo resta intero.
+  const lungo = commento.length;
+  const corpo = lungo <= 110 ? 58 : lungo <= 190 ? 48 : lungo <= 280 ? 40 : 34;
+  const testo = lungo > 380 ? `${commento.slice(0, 379).replace(/\s+\S*$/, "")}…` : commento;
+  return (
+    <div style={{ display: "flex", flexDirection: "column", width: "100%", height: "100%", background: "#1F3F7F", color: "#ffffff", fontFamily: "Testo" }}>
+      <div style={{ display: "flex", height: 12, width: "100%" }}>
+        <div style={{ flex: 1, background: "#2E8B57" }} />
+        <div style={{ flex: 1, background: "#ffffff" }} />
+        <div style={{ flex: 1, background: "#C8453B" }} />
+      </div>
+      {/* Occhiello tutto in corsivo e bianco, come la testata del sito. */}
+      <div style={{ display: "flex", padding: "30px 64px 0 64px", fontFamily: "Firma", fontSize: 54, lineHeight: 1, color: "#ffffff" }}>
+        {autore ? `Il commento di ${autore}` : "Il commento"}
+      </div>
+      <div style={{ flex: 1, display: "flex", alignItems: "center", padding: "0 64px" }}>
+        <div style={{ display: "flex", fontSize: corpo, fontWeight: 700, lineHeight: 1.22 }}>{`«${testo}»`}</div>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", padding: "22px 64px 30px 64px", background: "#0F2247" }}>
+        <div style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", fontSize: 24, fontWeight: 500, lineHeight: 1.3, color: "#DDE5F2" }}>
+          {`Sulla notizia: ${notizia}${fonte ? ` · ${fonte}` : ""}`}
+        </div>
+        <div style={{ display: "flex", marginTop: 10, fontSize: 22, fontWeight: 700 }}>{brand}</div>
+      </div>
+    </div>
+  );
+}

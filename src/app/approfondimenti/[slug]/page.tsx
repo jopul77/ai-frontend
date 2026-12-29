@@ -80,7 +80,17 @@ export async function generateMetadata({
   }
   // Description: usa textExtract (~500 char raw dal sito originale,
   // ottimo come meta description perche' e' prosa naturale) o fallback titolo.
-  const desc = (item.textExtract?.trim().replaceAll(/\s+/g, " ") || item.titolo).slice(0, 200);
+  let desc = (item.textExtract?.trim().replaceAll(/\s+/g, " ") || item.titolo).slice(0, 200);
+  // Sugli altri siti il testo della news è il commento di chi la pubblica: è quello che deve
+  // comparire nell'anteprima quando la pagina viene condivisa (Facebook, WhatsApp, ...).
+  if (!(await isTemaStorico())) {
+    const commento = (item.contenuto ?? "").replaceAll(/<[^>]+>/g, " ").replaceAll(/&nbsp;/g, " ").replaceAll(/\s+/g, " ").trim();
+    if (commento) {
+      const nome = ((await getSiteProfile()).name || "").split(" ")[0];
+      const testo = `${nome ? `Il commento di ${nome}` : "Il commento"}: ${commento}`;
+      desc = testo.length > 280 ? `${testo.slice(0, 279).replace(/\s+\S*$/, "")}…` : testo;
+    }
+  }
   // Estratta da nested ternary (sonar:S3358): preferiamo authors espliciti dal
   // campo {@code autori}; in mancanza usiamo {@code fonte} come single-author.
   let metadataAuthors: Array<{ name: string }> | undefined;

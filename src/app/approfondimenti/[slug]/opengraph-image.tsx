@@ -9,7 +9,23 @@
 import { ImageResponse } from "next/og";
 import { api } from "@/lib/api";
 import { resolveMediaUrl } from "@/lib/media-url";
-import { ogCard, marchioOg, OG_SIZE, OG_CONTENT_TYPE } from "@/lib/og-image";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { ogCard, ogCommento, CARATTERI_COMMENTO, marchioOg, OG_SIZE, OG_CONTENT_TYPE } from "@/lib/og-image";
+
+/** Caratteri del tema per la card del commento; se un file manca la card esce col carattere di riserva. */
+async function caratteriCommento() {
+  try {
+    return await Promise.all(CARATTERI_COMMENTO.map(async (c) => ({
+      name: c.name,
+      data: await readFile(join(process.cwd(), "public", "tema-consigliere", "caratteri", c.file)),
+      weight: c.weight,
+      style: "normal" as const,
+    })));
+  } catch {
+    return undefined;
+  }
+}
 
 export const alt = "Anteprima della pagina";
 export const size = OG_SIZE;
@@ -34,6 +50,25 @@ export default async function Image({ params }: { params: { slug: string } }) {
       }),
       size,
     );
+  }
+
+  // Sugli altri siti il testo della news è il commento di chi la pubblica: la card lo mette
+  // in primo piano, con sotto la notizia a cui si riferisce.
+  if (marchio.brand) {
+    const commento = (item.contenuto ?? "").replaceAll(/<[^>]+>/g, " ").replaceAll("&nbsp;", " ").replaceAll(/\s+/g, " ").trim();
+    if (commento) {
+      const fonts = await caratteriCommento();
+      return new ImageResponse(
+        ogCommento({
+          commento,
+          autore: marchio.brand.split(" ")[0],
+          notizia: item.titolo,
+          fonte: item.fonte || undefined,
+          brand: marchio.brand,
+        }),
+        fonts ? { ...size, fonts } : size,
+      );
+    }
   }
 
   // Sottotitolo: autori + fonte (se diversi dalla testata madre)

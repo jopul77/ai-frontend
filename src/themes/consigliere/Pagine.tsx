@@ -11,6 +11,7 @@ import {
   giorno,
   htmlDi,
   linkWhatsApp,
+  linkFacebook,
   paragrafi,
   riassunto,
 } from "./Carte";
@@ -137,7 +138,9 @@ export async function DettaglioAttivita({ attivita }: Readonly<{ attivita: Event
 
 export function DettaglioNews({ site, news }: Readonly<{ site: SiteProfile; news: ApprofondimentoDto }>) {
   const commento = paragrafi(news.contenuto);
-  const indirizzo = news.urlEsterna || `${baseSito()}/approfondimenti/${news.slug}`;
+  const pagina = `${baseSito()}/approfondimenti/${news.slug}`;
+  // Con un commento si condivide la pagina del sito, dove lo si legge per intero.
+  const indirizzo = commento.length > 0 ? pagina : news.urlEsterna || pagina;
   const autore = nomeProprio(site);
   return (
     <section className="sec interna">
@@ -168,6 +171,9 @@ export function DettaglioNews({ site, news }: Readonly<{ site: SiteProfile; news
                 rel="noopener noreferrer"
               >
                 Condividi su WhatsApp
+              </a>
+              <a className="wa" href={linkFacebook(indirizzo)} target="_blank" rel="noopener noreferrer">
+                Condividi su Facebook
               </a>
             </div>
           </article>

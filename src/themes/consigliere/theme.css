@@ -617,7 +617,8 @@ html.tc-lock {background:#0F2140}
 /* Il pulsante per vedere il resto e' un pulsante vero, largo e ben visibile. */
 .tema-consigliere .filtro .more button { display: block; width: 100%; min-height: 52px; padding: 12px 18px; border: 2px solid var(--cob); border-radius: 2px; text-decoration: none; text-align: center; }
 .tema-consigliere .filtro .more button:hover { background: var(--cob); color: #fff; }
-.tema-consigliere .filtro .filters.anni { margin-top: 0; }
+.tema-consigliere .filtro .filters.anni { margin: 16px 0 10px; gap: 8px 10px; }
+.tema-consigliere .filtro .filters + .filters.anni { margin-top: 4px; }
 .tema-consigliere .filtro .filters.anni button { font-weight: 600; font-size: 14px; }
 .tema-consigliere .filtro input[type="search"] { min-height: 48px; font-size: 16px; }
 @media (max-width: 700px) {
@@ -625,3 +626,5 @@ html.tc-lock {background:#0F2140}
   .tema-consigliere .filtro .filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -5vw; padding-right: 5vw; }
   .tema-consigliere .filtro .filters button { white-space: nowrap; flex: none; }
 }
+/* Pulsanti di condivisione affiancati, a capo se non ci stanno. */
+.tema-consigliere .wa { margin-right: 10px; }

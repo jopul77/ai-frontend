@@ -81,10 +81,24 @@ export function baseSito(): string {
   return (process.env.SITE_URL || process.env.AUTH_URL || "").replace(/\/$/, "");
 }
 
-/** Testo condiviso su WhatsApp: titolo, commento e indirizzo, separati da una riga vuota. */
+/**
+ * Testo condiviso su WhatsApp. Se c'è un commento, è la prima cosa che si legge: chi riceve
+ * il messaggio vede subito le parole di chi commenta, poi la notizia a cui si riferiscono.
+ */
 export function linkWhatsApp(titolo: string, indirizzo: string, commento?: string, autore?: string): string {
-  const parti = [titolo, commento ? `Il commento di ${autore ?? ""}: ${commento}`.replace("di :", ":") : "", indirizzo];
+  const parti = commento
+    ? [`${autore ? `Il commento di ${autore}` : "Il commento"}:\n${commento}`, `Sulla notizia: «${titolo}»`, indirizzo]
+    : [titolo, indirizzo];
   return `https://wa.me/?text=${encodeURIComponent(parti.filter(Boolean).join("\n\n"))}`;
+}
+
+/**
+ * Condivisione su Facebook. Facebook non accetta un testo già scritto: mostra titolo e
+ * descrizione della pagina condivisa. Per questo, quando c'è un commento, si condivide la
+ * pagina del sito, la cui descrizione comincia proprio dal commento.
+ */
+export function linkFacebook(indirizzo: string): string {
+  return `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(indirizzo)}`;
 }
 
 /* ── Schede ────────────────────────────────────────────────── */
@@ -175,7 +189,10 @@ export function CartaNews({
   nomeProprio,
 }: Readonly<{ news: ApprofondimentoDto; nomeProprio: string }>) {
   const commento = riassunto(soloTesto(news.contenuto), 420);
-  const indirizzo = news.urlEsterna || `${baseSito()}/approfondimenti/${news.slug}`;
+  // Con un commento si condivide la pagina del sito, dove il commento si legge per intero
+  // insieme al collegamento all'articolo; senza, direttamente l'articolo.
+  const pagina = `${baseSito()}/approfondimenti/${news.slug}`;
+  const indirizzo = commento ? pagina : news.urlEsterna || pagina;
   return (
     <article className="pcard" data-voce="" data-anno={(news.data ?? "").slice(0, 4)} data-tipi={(news.categories ?? []).map((c) => c.name).join("|")}
       data-testo={perRicerca(news.titolo, soloTesto(news.contenuto), news.fonte ?? "", (news.categories ?? []).map((c) => c.name).join(" "))}>
@@ -199,6 +216,9 @@ export function CartaNews({
         )}
         <a className="wa" href={linkWhatsApp(news.titolo, indirizzo, commento, nomeProprio)} target="_blank" rel="noopener noreferrer">
           Condividi su WhatsApp
+        </a>
+        <a className="wa" href={linkFacebook(indirizzo)} target="_blank" rel="noopener noreferrer">
+          Condividi su Facebook
         </a>
       </div>
     </article>

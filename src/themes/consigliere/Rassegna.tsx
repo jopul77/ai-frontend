@@ -1,5 +1,5 @@
 import type { ApprofondimentoDto } from "@/lib/api";
-import { giorno, linkWhatsApp } from "./Carte";
+import { giorno, linkFacebook, linkWhatsApp } from "./Carte";
 import { radiceApi } from "./Consiglio";
 
 /**
@@ -64,6 +64,9 @@ export function CartaRassegna({ voce, nomeProprio }: Readonly<{ voce: VoceRasseg
           rel="noopener noreferrer"
         >
           Condividi su WhatsApp
+        </a>
+        <a className="wa" href={linkFacebook(voce.url)} target="_blank" rel="noopener noreferrer">
+          Condividi su Facebook
         </a>
       </div>
     </article>
