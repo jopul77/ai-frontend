@@ -632,3 +632,9 @@ html.tc-lock {background:#0F2140}
    e staccato da un filo, cosi' non si confonde con il commento. */
 .tema-consigliere .pc .lab { display: block; font-family: var(--font-tema-firma), "Dancing Script", cursive; font-size: 21px; font-weight: 700; line-height: 1.1; letter-spacing: .01em; text-transform: none; color: #C9D6EC; margin: 0 0 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,.28); }
 .tema-consigliere .pc .lab + p { margin-top: 0; }
+/* Su telefono il commento e' un po' piu' compatto, ma mai sotto la soglia di buona lettura. */
+@media (max-width: 700px) {
+  .tema-consigliere .pc { padding: 18px 20px 20px; }
+  .tema-consigliere .pc p { font-size: 16.5px; line-height: 1.5; }
+  .tema-consigliere .pc .lab { font-size: 20px; }
+}
