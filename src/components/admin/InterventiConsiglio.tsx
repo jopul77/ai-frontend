@@ -80,11 +80,31 @@ function Scheda({ f, simile, onFatto }: Readonly<{ f: Frammento; simile?: Simile
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [impronta]);
 
-  async function chiama(percorso: string, init: RequestInit, fatto: string, durante: string) {
+  /** I campi sono stati toccati e non ancora salvati. */
+  const modificato = `${titolo}|${descrizione}|${citazione}|${nota}` !== impronta;
+  const corpoCorrezione = () => ({
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ titolo, descrizione, citazione, nota }),
+  });
+
+  /**
+   * Chiama il backend e dice com'è andata. Con salvaPrima, se ci sono correzioni non salvate
+   * le salva prima: così approvando va sul sito il testo che si ha davanti, non quello di prima.
+   */
+  async function chiama(percorso: string, init: RequestInit, fatto: string, durante: string, salvaPrima = false) {
     setErrore(null);
     setAvviso(null);
-    setAttesa(durante);
+    setAttesa(salvaPrima && modificato ? "Salvo la correzione…" : durante);
     try {
+      if (salvaPrima && modificato) {
+        const s = await fetch(`${BASE}/${f.id}/sintesi`, corpoCorrezione());
+        if (!s.ok) {
+          setErrore(`Correzione non salvata, quindi non ho proseguito. ${await messaggioDi(s)}`);
+          return;
+        }
+        setAttesa(durante);
+      }
       const r = await fetch(`${BASE}/${f.id}/${percorso}`, init);
       if (!r.ok) {
         setErrore(await messaggioDi(r));
@@ -99,12 +119,10 @@ function Scheda({ f, simile, onFatto }: Readonly<{ f: Frammento; simile?: Simile
     }
   }
 
-  const salva = () =>
-    chiama("sintesi", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ titolo, descrizione, citazione, nota }),
-    }, "Correzione salvata.", "Salvo la correzione…");
+  const salva = () => chiama("sintesi", corpoCorrezione(), "Correzione salvata.", "Salvo la correzione…");
+  const daApprovare = f.stato !== "APPROVATO" || !f.eventoId;
+  const PIENO = "px-4 py-2 rounded-lg bg-[#1a3a5c] text-white text-sm font-semibold disabled:opacity-50";
+  const CONTORNO = "px-4 py-2 rounded-lg border border-[#1a3a5c] text-[#1a3a5c] text-sm font-semibold disabled:opacity-50";
 
   return (
     <li className="bg-white rounded-xl border border-neutral-200 p-4 space-y-3">
@@ -161,28 +179,33 @@ function Scheda({ f, simile, onFatto }: Readonly<{ f: Frammento; simile?: Simile
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" disabled={inCorso || !titolo.trim() || !descrizione.trim()} onClick={salva}
-          className="px-4 py-2 rounded-lg bg-[#1a3a5c] text-white text-sm font-semibold disabled:opacity-50">
-          Salva correzione
-        </button>
-        <button type="button" disabled={inCorso}
-          onClick={() => chiama("sintesi/rigenera", { method: "POST" },
-            "Proposta pronta: titolo, descrizione e citazione sono stati compilati qui sopra.",
-            "L'IA sta scrivendo la proposta: può volerci fino a un minuto…")}
-          className="px-4 py-2 rounded-lg border border-neutral-300 text-sm text-neutral-700 disabled:opacity-50">
-          Nuova proposta dell&apos;IA
-        </button>
-        {(f.stato !== "APPROVATO" || !f.eventoId) && (
-          <button type="button" disabled={inCorso}
+        {/* Il passo principale viene per primo e pieno: approvare finché c'è da approvare, poi salvare. */}
+        {daApprovare && (
+          <button type="button" disabled={inCorso || !titolo.trim() || !descrizione.trim()}
             onClick={() => chiama(
               simile && unisci ? `approva?eventoId=${encodeURIComponent(simile.eventoId)}` : "approva?unisci=false",
               { method: "PUT" },
               simile && unisci ? `Approvato e unito all'attività «${simile.titolo}».` : "Approvato: ora è fra le Attività.",
-              "Porto l'intervento fra le Attività…")}
-            className="px-4 py-2 rounded-lg border border-[#1a3a5c] text-[#1a3a5c] text-sm font-semibold disabled:opacity-50">
-            {simile && unisci ? "Approva e unisci" : "Approva e porta in Attività"}
+              "Porto l'intervento fra le Attività…", true)}
+            className={PIENO}>
+            {modificato ? "Salva e " : ""}{simile && unisci ? (modificato ? "approva e unisci" : "Approva e unisci") : modificato ? "porta in Attività" : "Approva e porta in Attività"}
           </button>
         )}
+        <button type="button" disabled={inCorso || !modificato || !titolo.trim() || !descrizione.trim()} onClick={salva}
+          className={daApprovare ? CONTORNO : PIENO}>
+          Salva correzione
+        </button>
+        <button type="button" disabled={inCorso}
+          onClick={() => {
+            if (modificato && !confirm("Hai correzioni non salvate: la nuova proposta dell'IA le sostituisce. Procedo?")) return;
+            chiama("sintesi/rigenera", { method: "POST" },
+              "Proposta pronta: titolo, descrizione e citazione sono stati compilati qui sopra.",
+              "L'IA sta scrivendo la proposta: può volerci fino a un minuto…");
+          }}
+          className="px-4 py-2 rounded-lg border border-neutral-300 text-sm text-neutral-700 disabled:opacity-50">
+          Nuova proposta dell&apos;IA
+        </button>
+        {modificato && !inCorso && <span className="non-salvato" role="status">Correzioni non salvate</span>}
         {f.stato === "APPROVATO" && f.eventoId && simile && (
           <button type="button" disabled={inCorso}
             onClick={() => chiama(`approva?eventoId=${encodeURIComponent(simile.eventoId)}`, { method: "PUT" },

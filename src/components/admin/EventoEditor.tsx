@@ -921,7 +921,7 @@ export function EventoEditor({ slug }: { slug?: string }) {
       </>)}
 
       {/* Actions */}
-      <div className="flex items-center gap-3 pt-4 border-t border-neutral-200">
+      <div className="barra-azioni flex items-center gap-3 pt-4 border-t border-neutral-200">
         <button
           type="submit"
           disabled={saving}

@@ -26,6 +26,9 @@ export function Filtro({
 }>) {
   const [cerca, setCerca] = useState("");
   const [tipo, setTipo] = useState("");
+  const [anno, setAnno] = useState("");
+  /** Anni presenti nell'elenco, dal più recente: letti dalle voci, compaiono solo se sono più di uno. */
+  const [anni, setAnni] = useState<string[]>([]);
   const [tutte, setTutte] = useState(false);
   const [conteggio, setConteggio] = useState<{ trovate: number; totali: number } | null>(null);
   const elenco = useRef<HTMLDivElement>(null);
@@ -34,20 +37,23 @@ export function Filtro({
   useEffect(() => {
     const voci = Array.from(elenco.current?.querySelectorAll<HTMLElement>("[data-voce]") ?? []);
     const parole = semplice(cerca).split(" ").filter(Boolean);
-    const filtrando = parole.length > 0 || tipo !== "";
+    const filtrando = parole.length > 0 || tipo !== "" || anno !== "";
+    const presenti = Array.from(new Set(voci.map((v) => v.dataset.anno ?? "").filter(Boolean))).sort().reverse();
+    setAnni((prima) => (prima.join() === presenti.join() ? prima : presenti));
     let trovate = 0;
     for (const v of voci) {
       const suoi = (v.dataset.tipi ?? "").split("|");
       const testo = v.dataset.testo ?? "";
-      const corrisponde = (tipo === "" || suoi.includes(tipo)) && parole.every((p) => testo.includes(p));
+      const corrisponde = (tipo === "" || suoi.includes(tipo)) && (anno === "" || v.dataset.anno === anno)
+        && parole.every((p) => testo.includes(p));
       if (corrisponde) trovate++;
       // Senza ricerca né filtro si vedono solo le prime, per non allungare la pagina.
       v.hidden = !corrisponde || (!filtrando && !tutte && trovate > iniziali);
     }
     setConteggio({ trovate, totali: voci.length });
-  }, [cerca, tipo, tutte, iniziali]);
+  }, [cerca, tipo, anno, tutte, iniziali]);
 
-  const filtrando = cerca.trim() !== "" || tipo !== "";
+  const filtrando = cerca.trim() !== "" || tipo !== "" || anno !== "";
   const nascoste = conteggio && !filtrando && !tutte ? Math.max(0, conteggio.totali - iniziali) : 0;
 
   return (
@@ -74,6 +80,16 @@ export function Filtro({
             ))}
           </div>
         )}
+        {anni.length > 1 && (
+          <div className="filters anni" role="group" aria-label="Mostra solo un anno">
+            {["", ...anni].map((a) => (
+              <button key={a || "sempre"} type="button" aria-pressed={anno === a}
+                className={anno === a ? "on" : undefined} onClick={() => setAnno(a)}>
+                {a || "Tutti gli anni"}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Annuncio per chi usa un lettore di schermo: quante voci restano dopo il filtro. */}
@@ -82,7 +98,9 @@ export function Filtro({
           ? conteggio.trovate === 0
             ? `Nessun risultato fra le ${nome}.`
             : `${conteggio.trovate} di ${conteggio.totali} ${nome}.`
-          : ""}
+          : conteggio && conteggio.totali > iniziali
+            ? `${conteggio.totali} ${nome} in tutto.`
+            : ""}
       </p>
 
       <div ref={elenco}>{children}</div>
@@ -90,7 +108,7 @@ export function Filtro({
       {conteggio && filtrando && conteggio.trovate === 0 && (
         <p className="more">
           Nessun risultato.{" "}
-          <button type="button" onClick={() => { setCerca(""); setTipo(""); }}>Togli ricerca e filtri</button>
+          <button type="button" onClick={() => { setCerca(""); setTipo(""); setAnno(""); }}>Togli ricerca e filtri</button>
         </p>
       )}
       {nascoste > 0 && (

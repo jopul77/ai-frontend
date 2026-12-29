@@ -1231,10 +1231,11 @@ function dataDaIa(grezza: string | null | undefined): string {
           <div className="flex items-center gap-3 flex-wrap">
             <span className={`text-sm font-semibold ${currentBadge.text}`}>Stato: {currentBadge.label}</span>
             {hasAiData && (
-              <span className="text-[10px] bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full font-semibold">Proposta AI</span>
+              <span className="text-[10px] bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full font-semibold">{sito.storico ? "Proposta AI" : "Con proposte dell'IA"}</span>
             )}
-            <AiProviderBadge provider={originalData?.aiProvider} />
-            {originalData?.descriptionSource && originalData.descriptionSource !== "MANUAL" && (() => {
+            {/* Motore, sorgente e punteggio servono a chi mette a punto l'IA: sugli altri siti non compaiono. */}
+            {sito.storico && <AiProviderBadge provider={originalData?.aiProvider} />}
+            {sito.storico && originalData?.descriptionSource && originalData.descriptionSource !== "MANUAL" && (() => {
               const bp = descriptionSourceBadgeProps(originalData.descriptionSource);
               if (!bp) {
                 return (
@@ -1252,7 +1253,7 @@ function dataDaIa(grezza: string | null | undefined): string {
                 </span>
               );
             })()}
-            {typeof originalData?.extractionConfidenceScore === "number" && (() => {
+            {sito.storico && typeof originalData?.extractionConfidenceScore === "number" && (() => {
               const tier = originalData.extractionConfidenceTier;
               const color =
                 tier === "HIGH"   ? "bg-emerald-50 text-emerald-700" :
@@ -1280,7 +1281,7 @@ function dataDaIa(grezza: string | null | undefined): string {
                 title="Salva le modifiche correnti come esempio di training per l'AI"
                 className="bg-purple-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-purple-700 disabled:opacity-50 transition-colors"
               >
-                Certifica correzione
+                {sito.storico ? "Certifica correzione" : "Insegna all'IA questa correzione"}
               </button>
             )}
             {form.status === "PROPOSED" && (
@@ -1603,7 +1604,7 @@ function dataDaIa(grezza: string | null | undefined): string {
       )}
 
       {/* AI Score Panel (from existing feedback or latestAiFeedback) */}
-      {hasAiData && approfondimentoId && (feedbackList.length > 0 || originalData?.latestAiFeedback) && (
+      {sito.storico && hasAiData && approfondimentoId && (feedbackList.length > 0 || originalData?.latestAiFeedback) && (
         <AiScorePanel feedbackList={feedbackList} latestSummary={originalData?.latestAiFeedback} aiProvider={originalData?.aiProvider} />
       )}
 
@@ -1683,10 +1684,10 @@ function dataDaIa(grezza: string | null | undefined): string {
       )}
 
       {/* Actions */}
-      <div className="flex items-center gap-3 pt-4 border-t border-neutral-200">
+      <div className="barra-azioni flex items-center gap-3 pt-4 border-t border-neutral-200">
         <button type="submit" disabled={saving}
           className="bg-emerald-600 text-white px-6 py-2.5 rounded-lg hover:bg-emerald-700 transition-colors text-sm font-semibold disabled:opacity-50">
-          {saving ? "Salvataggio…" : approfondimentoId ? "Salva modifiche" : "Crea approfondimento"}
+          {saving ? "Salvataggio…" : approfondimentoId ? "Salva modifiche" : sito.storico ? "Crea approfondimento" : "Crea news"}
         </button>
         <button type="button" onClick={() => router.push("/admin/approfondimenti")}
           className="px-6 py-2.5 rounded-lg border border-neutral-300 text-sm font-medium text-neutral-600 hover:bg-neutral-50 transition-colors">

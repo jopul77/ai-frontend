@@ -133,7 +133,7 @@ export function RigaAttivita({
   children?: React.ReactNode;
 }>) {
   return (
-    <article className="row" data-voce="" data-tipi={ambito} data-testo={perRicerca(titolo, testo, ambito, giorno(data))}>
+    <article className="row" data-voce="" data-tipi={ambito} data-anno={data.slice(0, 4)} data-testo={perRicerca(titolo, testo, ambito, giorno(data))}>
       <time dateTime={data.slice(0, 10)}>{giorno(data)}</time>
       <div>
         <h3>{href ? <a href={href}>{titolo}</a> : titolo}</h3>
@@ -177,7 +177,7 @@ export function CartaNews({
   const commento = riassunto(soloTesto(news.contenuto), 420);
   const indirizzo = news.urlEsterna || `${baseSito()}/approfondimenti/${news.slug}`;
   return (
-    <article className="pcard" data-voce="" data-tipi={(news.categories ?? []).map((c) => c.name).join("|")}
+    <article className="pcard" data-voce="" data-anno={(news.data ?? "").slice(0, 4)} data-tipi={(news.categories ?? []).map((c) => c.name).join("|")}
       data-testo={perRicerca(news.titolo, soloTesto(news.contenuto), news.fonte ?? "", (news.categories ?? []).map((c) => c.name).join(" "))}>
       <div className="pa">
         <span className="tag">{[news.fonte, giorno(news.data), ...(news.categories ?? []).map((c) => c.name)].filter(Boolean).join(" · ")}</span>

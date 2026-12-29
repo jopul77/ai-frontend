@@ -604,3 +604,24 @@ html.tc-lock {background:#0F2140}
 /* La foto dei contatti e' gia' nel formato del riquadro: nessun ritaglio dal basso. */
 .tema-consigliere .foto.bassa { object-position: 50% 30%; }
 .tema-consigliere .filters button { min-height: 44px; }
+
+/* ---- usabilita' degli elenchi ---- */
+/* Titoli che vanno a capo in righe equilibrate, non una parola per riga. */
+.tema-consigliere .row h3, .tema-consigliere .pcard h3, .tema-consigliere h1, .tema-consigliere h2 { text-wrap: balance; }
+.tema-consigliere .row p, .tema-consigliere .pcard p { text-wrap: pretty; }
+/* Tutto il titolo si tocca, e i collegamenti sotto sono alti quanto un dito. */
+.tema-consigliere .row h3 a { display: block; text-decoration: none; }
+.tema-consigliere .row h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.tema-consigliere .row .files a, .tema-consigliere .row .link, .tema-consigliere .pcard .read, .tema-consigliere .pcard .wa { display: inline-flex; align-items: center; min-height: 44px; }
+.tema-consigliere .row .files { display: inline-flex; flex-wrap: wrap; gap: 0 22px; margin: 6px 22px 0 0; }
+/* Il pulsante per vedere il resto e' un pulsante vero, largo e ben visibile. */
+.tema-consigliere .filtro .more button { display: block; width: 100%; min-height: 52px; padding: 12px 18px; border: 2px solid var(--cob); border-radius: 2px; text-decoration: none; text-align: center; }
+.tema-consigliere .filtro .more button:hover { background: var(--cob); color: #fff; }
+.tema-consigliere .filtro .filters.anni { margin-top: 0; }
+.tema-consigliere .filtro .filters.anni button { font-weight: 600; font-size: 14px; }
+.tema-consigliere .filtro input[type="search"] { min-height: 48px; font-size: 16px; }
+@media (max-width: 700px) {
+  .tema-consigliere .row h3 { font-size: 21px; line-height: 1.2; }
+  .tema-consigliere .filtro .filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -5vw; padding-right: 5vw; }
+  .tema-consigliere .filtro .filters button { white-space: nowrap; flex: none; }
+}
