@@ -628,3 +628,5 @@ html.tc-lock {background:#0F2140}
 }
 /* Pulsanti di condivisione affiancati, a capo se non ci stanno. */
 .tema-consigliere .wa { margin-right: 10px; }
+/* "Il commento di ..." nel corsivo della testata: e' la firma di chi commenta. */
+.tema-consigliere .pc .lab { display: block; font-family: var(--font-tema-firma), "Dancing Script", cursive; font-size: 30px; font-weight: 700; line-height: 1.1; letter-spacing: 0; text-transform: none; color: #fff; margin-bottom: 6px; }
