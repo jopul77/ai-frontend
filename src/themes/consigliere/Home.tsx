@@ -162,7 +162,7 @@ export async function ConsigliereHome({ site }: Readonly<{ site: SiteProfile }>)
     id: "contatto",
     etichetta: "Contatti",
     classe: "cobalt box",
-    contenuto: <BloccoContatti idPrefisso="pannello" />,
+    contenuto: <BloccoContatti idPrefisso="pannello" foto={fotoContatti} />,
   });
 
   return (
