@@ -32,7 +32,10 @@ export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 export const revalidate = 3600;
 
-export default async function Image({ params }: { params: { slug: string } }) {
+export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
+  // In questa versione di Next i parametri arrivano come promessa: senza attenderla lo slug
+  // resta vuoto e la card esce generica, senza titolo né commento.
+  const { slug } = await params;
   const baseUrl =
     process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ||
     "https://ccpascal.it";
@@ -40,7 +43,7 @@ export default async function Image({ params }: { params: { slug: string } }) {
 
   let item;
   try {
-    item = await api.approfondimenti.bySlug(params.slug);
+    item = await api.approfondimenti.bySlug(slug);
   } catch {
     return new ImageResponse(
       ogCard({

@@ -20,7 +20,10 @@ export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 export const revalidate = 3600;
 
-export default async function Image({ params }: { params: { slug: string } }) {
+export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
+  // In questa versione di Next i parametri arrivano come promessa: senza attenderla lo slug
+  // resta vuoto e la card esce generica, senza titolo né commento.
+  const { slug } = await params;
   // baseUrl per logo + foto evento — entrambi devono essere absolute URL,
   // Satori non risolve i path relativi.
   const baseUrl =
@@ -30,7 +33,7 @@ export default async function Image({ params }: { params: { slug: string } }) {
 
   let evento;
   try {
-    evento = await api.eventi.bySlug(params.slug);
+    evento = await api.eventi.bySlug(slug);
   } catch {
     // Fallback graceful: card generica con solo branding
     return new ImageResponse(
